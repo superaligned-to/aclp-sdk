@@ -14,7 +14,7 @@ pub(crate) struct Peer {
 impl Peer {
     pub(crate) async fn spawn(args: &[&str]) -> Peer {
         let sdk = std::env::var("ACLP_TS")
-            .expect("ACLP_TS names an aclp-ts checkout; use cargo xtask interop");
+            .expect("ACLP_TS names the ts/ SDK directory; use cargo xtask interop ../ts");
 
         let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/interop/peer.mjs");
 

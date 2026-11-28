@@ -198,7 +198,7 @@ fn observing(tx: &UnboundedSender<Seen>) -> Callbacks {
 }
 
 #[tokio::test]
-#[ignore = "needs Node and an aclp-ts build; run cargo xtask interop"]
+#[ignore = "needs Node and a ts/ SDK build; run cargo xtask interop ../ts"]
 async fn typescript_server_accepts_every_rust_event() {
     let mut ts = Peer::spawn(&["server"]).await;
 
@@ -284,7 +284,7 @@ async fn typescript_server_accepts_every_rust_event() {
 }
 
 #[tokio::test]
-#[ignore = "needs Node and an aclp-ts build; run cargo xtask interop"]
+#[ignore = "needs Node and a ts/ SDK build; run cargo xtask interop ../ts"]
 async fn rust_server_accepts_every_typescript_event() {
     let (tx, mut rx) = unbounded_channel();
 
@@ -351,7 +351,7 @@ fn outcome(raw: &Raw) -> (u16, Body, Option<String>) {
 }
 
 #[tokio::test]
-#[ignore = "needs Node and an aclp-ts build; run cargo xtask interop"]
+#[ignore = "needs Node and a ts/ SDK build; run cargo xtask interop ../ts"]
 async fn servers_agree_on_status_codes_and_json_rpc_errors() {
     let mut ts = Peer::spawn(&["server"]).await;
 
@@ -427,7 +427,7 @@ fn discovery_request(port: u16) -> Vec<u8> {
 }
 
 #[tokio::test]
-#[ignore = "needs Node and an aclp-ts build; run cargo xtask interop"]
+#[ignore = "needs Node and a ts/ SDK build; run cargo xtask interop ../ts"]
 async fn discovery_documents_agree_across_sdks() {
     let mut ts = Peer::spawn(&["server"]).await;
 
