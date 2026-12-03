@@ -47,6 +47,15 @@
       "methods": ["tool.finished"]
     },
     {
+      "event": "PreCompress",
+      "payload": {
+        "session_id": "g-1",
+        "hook_event_name": "PreCompress",
+        "trigger": "auto"
+      },
+      "methods": ["context.compaction.requested"]
+    },
+    {
       "event": "AfterAgent",
       "payload": {
         "session_id": "g-1",
@@ -118,6 +127,15 @@
         "tool_response": { "success": true }
       },
       "methods": ["tool.finished"]
+    },
+    {
+      "event": "PreCompact",
+      "payload": {
+        "session_id": "d-1",
+        "hook_event_name": "PreCompact",
+        "trigger": "auto"
+      },
+      "methods": ["context.compaction.requested"]
     }
   ],
   "devin-cli": [
@@ -203,6 +221,16 @@
         "failure_type": "error"
       },
       "methods": ["tool.finished"]
+    },
+    {
+      "event": "preCompact",
+      "payload": {
+        "conversation_id": "c-1",
+        "hook_event_name": "preCompact",
+        "context_tokens": 128000,
+        "trigger": "auto"
+      },
+      "methods": ["context.compaction.requested"]
     },
     {
       "event": "subagentStart",
@@ -444,6 +472,16 @@
       "methods": ["tool.finished"]
     },
     {
+      "event": "before_compaction",
+      "payload": {
+        "sessionId": "x-1",
+        "messageCount": 42,
+        "tokenCount": 95000,
+        "reason": "threshold"
+      },
+      "methods": ["context.compaction.requested"]
+    },
+    {
       "event": "llm_output",
       "payload": {
         "sessionId": "x-1",
@@ -476,6 +514,11 @@
       "methods": ["input.submitted"]
     },
     {
+      "event": "context.compact",
+      "payload": { "sessionId": "l-1", "reason": "threshold" },
+      "methods": ["context.compaction.requested"]
+    },
+    {
       "event": "run.after",
       "payload": {
         "sessionId": "l-1",
@@ -501,6 +544,292 @@
     {
       "event": "shutdown",
       "payload": { "session_id": "m-1" },
+      "methods": ["session.ended"]
+    }
+  ],
+  "codex": [
+    {
+      "event": "PreCompact",
+      "payload": {
+        "session_id": "cx-1",
+        "hook_event_name": "PreCompact",
+        "trigger": "auto"
+      },
+      "methods": ["context.compaction.requested"]
+    }
+  ],
+  "opencode": [
+    {
+      "event": "session.compacting",
+      "payload": { "sessionID": "oc-1", "reason": "threshold" },
+      "methods": ["context.compaction.requested"]
+    }
+  ],
+  "pi": [
+    {
+      "event": "session_before_compact",
+      "payload": { "sessionId": "pi-1", "reason": "threshold" },
+      "methods": ["context.compaction.requested"]
+    }
+  ],
+  "antigravity": [
+    {
+      "event": "SessionStart",
+      "payload": {
+        "conversationId": "ag-1",
+        "hookEventName": "SessionStart",
+        "modelName": "auto",
+        "cwd": "/w"
+      },
+      "methods": ["session.started"]
+    },
+    {
+      "event": "PreInvocation",
+      "payload": {
+        "conversationId": "ag-1",
+        "hookEventName": "PreInvocation",
+        "invocationNum": 1,
+        "lastUserInput": "Fix the flaky test"
+      },
+      "methods": ["input.submitted"]
+    },
+    {
+      "event": "PreToolUse",
+      "payload": {
+        "conversationId": "ag-1",
+        "hookEventName": "PreToolUse",
+        "toolCall": {
+          "id": "toolu_01",
+          "name": "run_command",
+          "args": { "CommandLine": "pnpm test" }
+        }
+      },
+      "methods": ["tool.requested"]
+    },
+    {
+      "event": "PostToolUse",
+      "payload": {
+        "conversationId": "ag-1",
+        "hookEventName": "PostToolUse",
+        "toolCall": {
+          "id": "toolu_01",
+          "name": "run_command",
+          "args": { "CommandLine": "pnpm test" }
+        },
+        "error": "exit status 1"
+      },
+      "methods": ["tool.finished"]
+    },
+    {
+      "event": "PostToolUse",
+      "payload": {
+        "conversationId": "ag-1",
+        "hookEventName": "PostToolUse",
+        "toolName": "read_file"
+      },
+      "methods": ["tool.finished"]
+    },
+    {
+      "event": "Stop",
+      "payload": {
+        "conversationId": "ag-1",
+        "hookEventName": "Stop",
+        "terminationReason": "NO_TOOL_CALL"
+      },
+      "methods": ["run.finished"]
+    },
+    {
+      "event": "Stop",
+      "payload": {
+        "conversationId": "ag-1",
+        "hookEventName": "Stop",
+        "terminationReason": "USER_CANCELED"
+      },
+      "methods": ["run.finished"]
+    }
+  ],
+  "openhands": [
+    {
+      "event": "SessionStart",
+      "payload": {
+        "session_id": "oh-1",
+        "hook_event_name": "SessionStart",
+        "source": "startup"
+      },
+      "methods": ["session.started"]
+    },
+    {
+      "event": "UserPromptSubmit",
+      "payload": {
+        "session_id": "oh-1",
+        "hook_event_name": "UserPromptSubmit",
+        "prompt": "Tighten the retry logic"
+      },
+      "methods": ["input.submitted"]
+    },
+    {
+      "event": "PreToolUse",
+      "payload": {
+        "session_id": "oh-1",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "bash",
+        "tool_input": { "command": "pytest" }
+      },
+      "methods": ["tool.requested"]
+    },
+    {
+      "event": "PostToolUse",
+      "payload": {
+        "session_id": "oh-1",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "bash",
+        "tool_input": { "command": "pytest" },
+        "tool_response": "5 passed"
+      },
+      "methods": ["tool.finished"]
+    },
+    {
+      "event": "PreCompact",
+      "payload": {
+        "session_id": "oh-1",
+        "hook_event_name": "PreCompact",
+        "trigger": "auto"
+      },
+      "methods": ["context.compaction.requested"]
+    },
+    {
+      "event": "Stop",
+      "payload": { "session_id": "oh-1", "hook_event_name": "Stop" },
+      "methods": ["run.finished"]
+    },
+    {
+      "event": "SessionEnd",
+      "payload": {
+        "session_id": "oh-1",
+        "hook_event_name": "SessionEnd",
+        "reason": "exit"
+      },
+      "methods": ["session.ended"]
+    }
+  ],
+  "moltis": [
+    {
+      "event": "SessionStart",
+      "payload": { "event": "SessionStart", "session_key": "ml-1" },
+      "methods": ["session.started"]
+    },
+    {
+      "event": "BeforeLLMCall",
+      "payload": {
+        "event": "BeforeLLMCall",
+        "session_key": "ml-1",
+        "messages": [
+          { "role": "system", "content": "Be brief." },
+          { "role": "user", "content": "Draft the changelog" }
+        ]
+      },
+      "methods": ["input.submitted"]
+    },
+    {
+      "event": "BeforeToolCall",
+      "payload": {
+        "event": "BeforeToolCall",
+        "session_key": "ml-1",
+        "tool_name": "exec",
+        "tool_call_id": "tc-1",
+        "arguments": { "cmd": "git status" }
+      },
+      "methods": ["tool.requested"]
+    },
+    {
+      "event": "AfterToolCall",
+      "payload": {
+        "event": "AfterToolCall",
+        "session_key": "ml-1",
+        "tool_name": "exec",
+        "tool_call_id": "tc-1",
+        "arguments": { "cmd": "git status" },
+        "success": true,
+        "result": "clean"
+      },
+      "methods": ["tool.finished"]
+    },
+    {
+      "event": "BeforeCompaction",
+      "payload": {
+        "event": "BeforeCompaction",
+        "session_key": "ml-1",
+        "trigger": "auto"
+      },
+      "methods": ["context.compaction.requested"]
+    },
+    {
+      "event": "AfterAgentEnd",
+      "payload": { "event": "AfterAgentEnd", "session_key": "ml-1" },
+      "methods": ["run.finished"]
+    }
+  ],
+  "continue": [
+    {
+      "event": "SessionStart",
+      "payload": {
+        "session_id": "cn-1",
+        "hook_event_name": "SessionStart",
+        "source": "startup"
+      },
+      "methods": ["session.started"]
+    },
+    {
+      "event": "UserPromptSubmit",
+      "payload": {
+        "session_id": "cn-1",
+        "hook_event_name": "UserPromptSubmit",
+        "prompt": "Summarize the PR"
+      },
+      "methods": ["input.submitted"]
+    },
+    {
+      "event": "PreToolUse",
+      "payload": {
+        "session_id": "cn-1",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Read",
+        "tool_input": { "path": "README.md" }
+      },
+      "methods": ["tool.requested"]
+    },
+    {
+      "event": "PostToolUse",
+      "payload": {
+        "session_id": "cn-1",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Read",
+        "tool_input": { "path": "README.md" },
+        "tool_response": "# aclp"
+      },
+      "methods": ["tool.finished"]
+    },
+    {
+      "event": "PreCompact",
+      "payload": {
+        "session_id": "cn-1",
+        "hook_event_name": "PreCompact",
+        "trigger": "manual"
+      },
+      "methods": ["context.compaction.requested"]
+    },
+    {
+      "event": "Stop",
+      "payload": { "session_id": "cn-1", "hook_event_name": "Stop" },
+      "methods": ["run.finished"]
+    },
+    {
+      "event": "SessionEnd",
+      "payload": {
+        "session_id": "cn-1",
+        "hook_event_name": "SessionEnd",
+        "reason": "exit"
+      },
       "methods": ["session.ended"]
     }
   ]

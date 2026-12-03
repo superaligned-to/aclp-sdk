@@ -9,6 +9,7 @@ const HOOKS = [
   { event: "UserPromptSubmit", timeout: 15 },
   { event: "PreToolUse", timeout: 5 },
   { event: "PostToolUse", timeout: 5 },
+  { event: "PreCompact", timeout: 5 },
   { event: "SubagentStop", timeout: 10 },
   { event: "Stop", timeout: 10 },
   { event: "SessionEnd", timeout: 5 },

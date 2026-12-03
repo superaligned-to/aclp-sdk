@@ -11,6 +11,7 @@ export const CLINE_EVENTS = [
   "prompt",
   "tool.before",
   "tool.after",
+  "context.compact",
   "run.after",
   "session.end",
 ] as const;
@@ -30,10 +31,13 @@ function normalize(payload: unknown): HookInput {
 
   const callId = str(payload.toolCallId);
 
+  const reason = str(payload.reason) ?? str(payload.trigger);
+
   if (sessionId !== undefined) out.sessionId = sessionId;
   if (prompt !== undefined) out.prompt = prompt;
   if (tool !== undefined) out.tool = tool;
   if (callId !== undefined) out.callId = callId;
+  if (reason !== undefined) out.reason = reason;
   if (payload.input !== undefined) out.input = payload.input;
   if (payload.output !== undefined) out.output = payload.output;
   return out;
@@ -46,6 +50,7 @@ const names = aliased(
     "tool.before": "PreToolUse",
     "tool.after": "PostToolUse",
     "tool.failed": "PostToolUseFailure",
+    "context.compact": "PreCompact",
     "run.after": "Stop",
     "session.end": "SessionEnd",
   },

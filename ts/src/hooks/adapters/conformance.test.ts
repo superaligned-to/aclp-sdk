@@ -31,7 +31,13 @@ function seed(edit: Edit): string | undefined {
 
       const hooks = { [event ?? "Event"]: [mine], Unrelated: [mine] };
 
-      return `${JSON.stringify(edit.root === null ? hooks : { theme: "dark", ...(edit.extra ?? {}), hooks }, null, 2)}\n`;
+      return `${JSON.stringify(
+        edit.root === null
+          ? hooks
+          : { theme: "dark", ...(edit.extra ?? {}), [edit.root]: hooks },
+        null,
+        2,
+      )}\n`;
     }
   }
 }

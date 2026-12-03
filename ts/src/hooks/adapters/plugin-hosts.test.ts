@@ -121,6 +121,11 @@ test("the Cline plugin inserts context before the newest user message once per p
 
     const b = await plugin.hooks.beforeModel({ request });
 
+    await plugin.hooks.onEvent({
+      type: "compaction.started",
+      reason: "threshold",
+    });
+
     await plugin.hooks.afterRun({
       result: { usage: { inputTokens: 10, outputTokens: 2 } },
     });
@@ -138,8 +143,9 @@ test("the Cline plugin inserts context before the newest user message once per p
       user,
     ],
   });
-  await settle(seen, 5);
+  await settle(seen, 6);
   assert.deepEqual(seen.map((s) => s.method).sort(), [
+    "context.compaction.requested",
     "input.submitted",
     "model.finished",
     "run.finished",
@@ -168,14 +174,24 @@ test("the OpenClaw plugin prepends context in before_prompt_build", async (t) =>
       { toolName: "browser", params: {}, result: "ok", durationMs: 3 },
       { sessionId: "x-1" },
     );
+
+    await handlers.get("before_compaction")?.(
+      { messageCount: 20, tokenCount: 64000, reason: "threshold" },
+      { sessionId: "x-1" },
+    );
     return out;
   });
 
   assert.deepEqual(reply, { prependContext: CONTEXT });
-  await settle(seen, 3);
+  await settle(seen, 4);
   assert.deepEqual(
     seen.map((s) => s.method),
-    ["session.started", "input.submitted", "tool.finished"],
+    [
+      "session.started",
+      "input.submitted",
+      "tool.finished",
+      "context.compaction.requested",
+    ],
   );
   assert.ok(seen.every((s) => s.client === `aclp/${VERSION} openclaw`));
 });

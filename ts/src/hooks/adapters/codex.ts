@@ -15,6 +15,7 @@ export const CODEX_HOOKS: readonly HookSpec[] = [
   { event: "UserPromptSubmit", timeout: 15 },
   { event: "PreToolUse", matcher: "*", timeout: 5 },
   { event: "PostToolUse", matcher: "*", timeout: 5 },
+  { event: "PreCompact", timeout: 5 },
   { event: "SubagentStart", timeout: 5 },
   { event: "SubagentStop", timeout: 10 },
   { event: "Stop", timeout: 10 },

@@ -43,6 +43,7 @@ test("OpenCode events map to valid ACLP messages", async () => {
         error: "boom",
       },
     ],
+    ["session.compacting", { sessionID: "o-1", reason: "threshold" }],
     ["session.deleted", { sessionID: "o-1" }],
   ];
 
@@ -94,6 +95,7 @@ test("Pi events map to valid ACLP messages, including model usage", async () => 
         isError: false,
       },
     ],
+    ["session_before_compact", { sessionId: "p-1", reason: "threshold" }],
     ["agent_end", { sessionId: "p-1", messages: [] }],
     ["session_shutdown", { sessionId: "p-1" }],
   ] as const) {
@@ -122,6 +124,8 @@ test("the OpenCode plugin injects server context into the system prompt", async 
   >();
 
   const ctx = {
+    hook: async (name: string, fn: (i: unknown, o: unknown) => Promise<void>) =>
+      hooks.set(name, fn),
     session: {
       hook: async (
         name: string,
@@ -155,12 +159,22 @@ test("the OpenCode plugin injects server context into the system prompt", async 
       { sessionID: "o-1", id: "c-1", tool: "bash", input: { command: "ls" } },
       { output: "a" },
     );
+
+    await hooks.get("experimental.session.compacting")?.(
+      { sessionID: "o-1", reason: "threshold" },
+      { context: [] },
+    );
   });
 
-  await settle(seen, 3);
+  await settle(seen, 4);
   assert.deepEqual(
     seen.map((s) => s.method),
-    ["session.started", "input.submitted", "tool.finished"],
+    [
+      "session.started",
+      "input.submitted",
+      "tool.finished",
+      "context.compaction.requested",
+    ],
   );
   assert.ok(seen.every((s) => s.client === `aclp/${VERSION} opencode`));
 });
@@ -222,11 +236,16 @@ test("the Pi extension adds server context before the agent starts", async (t) =
       },
       ctx,
     );
+
+    await handlers.get("session_before_compact")?.(
+      { reason: "threshold" },
+      ctx,
+    );
   });
 
-  await settle(seen, 2);
+  await settle(seen, 3);
   assert.deepEqual(
     seen.map((s) => s.method),
-    ["input.submitted", "model.finished"],
+    ["input.submitted", "model.finished", "context.compaction.requested"],
   );
 });

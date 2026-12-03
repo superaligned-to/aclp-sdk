@@ -143,6 +143,22 @@ export function clinePlugin() {
         }).catch(() => undefined);
         return undefined;
       },
+      async onEvent(event: unknown) {
+        const type = text(field(event, "type"));
+
+        if (
+          type === "context.compact" ||
+          type === "compaction.started" ||
+          type === "PreCompact"
+        ) {
+          const reason =
+            text(field(event, "reason")) ?? text(field(event, "trigger"));
+
+          await send("context.compact", {
+            ...(reason === undefined ? {} : { reason }),
+          }).catch(() => undefined);
+        }
+      },
     },
   };
 }

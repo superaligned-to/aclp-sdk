@@ -51,6 +51,7 @@ export function piExtension(
     on("session_start", forward("session_start"));
     on("tool_call", forward("tool_call"));
     on("tool_result", forward("tool_result"));
+    on("session_before_compact", forward("session_before_compact"));
     on("message_end", forward("message_end"));
     on("agent_end", forward("agent_end"));
     on("session_shutdown", forward("session_shutdown"));

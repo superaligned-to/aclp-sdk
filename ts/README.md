@@ -14,7 +14,7 @@ npx @superaligned/aclp help
 
 | Support | Harnesses |
 | --- | --- |
-| Context before the model | Claude Code, Codex, OpenCode, Pi, OMP, Hermes Agent, Gemini CLI, Qwen Code, Factory Droid, Devin CLI, GitHub Copilot CLI, Kiro CLI, Amp, Cline CLI/SDK, OpenClaw |
+| Context before the model | Claude Code, Codex, OpenCode, Pi, OMP, Hermes Agent, Gemini CLI, Qwen Code, Factory Droid, Devin CLI, GitHub Copilot CLI, Kiro CLI, Amp, Cline CLI/SDK, OpenClaw, Antigravity, OpenHands, Moltis, Continue |
 | Observe only | Cursor, Windsurf, Auggie CLI, Goose, Crush |
 | MCP tool | Claude Desktop, ChatGPT Desktop, Zed |
 

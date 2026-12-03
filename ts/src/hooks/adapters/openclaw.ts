@@ -13,6 +13,7 @@ export const OPENCLAW_EVENTS = [
   "before_prompt_build",
   "before_tool_call",
   "after_tool_call",
+  "before_compaction",
   "llm_output",
   "agent_end",
   "session_end",
@@ -35,7 +36,7 @@ function normalize(payload: unknown): HookInput {
 
   const error = str(payload.error);
 
-  const reason = str(payload.reason);
+  const reason = str(payload.reason) ?? str(payload.trigger);
 
   if (sessionId !== undefined) out.sessionId = sessionId;
   if (prompt !== undefined) out.prompt = prompt;
@@ -55,6 +56,7 @@ const names = aliased(
     before_tool_call: "PreToolUse",
     after_tool_call: "PostToolUse",
     after_tool_call_failed: "PostToolUseFailure",
+    before_compaction: "PreCompact",
     agent_end: "Stop",
     session_end: "SessionEnd",
   },

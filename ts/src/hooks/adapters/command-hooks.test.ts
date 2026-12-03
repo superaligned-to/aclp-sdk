@@ -36,6 +36,7 @@ test("every recorded Claude Code event maps to valid ACLP messages", async () =>
     PreToolUse: ["tool.requested"],
     PostToolUse: ["tool.finished"],
     PostToolUseFailure: ["tool.finished"],
+    PreCompact: ["context.compaction.requested"],
     SubagentStart: ["agent.started"],
     SubagentStop: ["agent.finished", "model.finished", "model.finished"],
     Stop: ["run.finished", "model.finished", "model.finished"],
@@ -205,4 +206,17 @@ test("Codex uses the same payload shape with rollout token counts for usage", as
     )[0]?.method,
     "input.submitted",
   );
+
+  const compact = await codex.map("PreCompact", {
+    session_id: "c-1",
+    trigger: "manual",
+  });
+
+  await assertValid(compact);
+  assert.deepEqual(compact, [
+    {
+      method: "context.compaction.requested",
+      params: { sessionId: "c-1", reason: "manual" },
+    },
+  ]);
 });

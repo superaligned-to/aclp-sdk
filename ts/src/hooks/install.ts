@@ -92,7 +92,7 @@ function stripAll(
     if (!Array.isArray(entries)) {
       if (event in edit.entries) {
         throw new Error(
-          `${edit.path} hooks.${event} is not an array; fix it before installing`,
+          `${edit.path} ${edit.root ?? "hooks"}.${event} is not an array; fix it before installing`,
         );
       }
 

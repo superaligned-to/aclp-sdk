@@ -30,9 +30,42 @@ async function hook(
 export function opencodePlugin(): {
   id: string;
   setup: (ctx: unknown) => Promise<void>;
+  "experimental.session.compacting": Handler;
 } {
+  const onCompacting =
+    (
+      env: ReturnType<typeof currentEnv>,
+      before?: (sessionID: string) => Promise<void>,
+    ): Handler =>
+    async (input) => {
+      const sessionID = text(field(input, "sessionID"));
+
+      if (sessionID === undefined) {
+        return;
+      }
+
+      if (before !== undefined) {
+        await before(sessionID);
+      }
+
+      const reason =
+        text(field(input, "reason")) ?? text(field(input, "trigger"));
+
+      await fire(
+        "opencode",
+        "session.compacting",
+        {
+          sessionID,
+          ...(reason === undefined ? {} : { reason }),
+        },
+        env,
+      );
+    };
+
   return {
     id: "aclp",
+    "experimental.session.compacting": (input, output) =>
+      onCompacting(currentEnv())(input, output),
     setup: async (ctx) => {
       const env = currentEnv();
 
@@ -126,6 +159,12 @@ export function opencodePlugin(): {
       await hook(tool, "execute.before", toolEvent("tool.before"));
       await hook(tool, "execute.after", toolEvent("tool.after"));
 
+      const compacting = onCompacting(env, start);
+
+      await hook(ctx, "experimental.session.compacting", compacting);
+      await hook(field(ctx, "experimental"), "session.compacting", compacting);
+      await hook(session, "compacting", compacting);
+
       const subscribe = method(field(ctx, "event"), "subscribe");
 
       const stream: unknown = subscribe?.({});
@@ -142,6 +181,11 @@ export function opencodePlugin(): {
             const sessionID =
               text(field(field(raw, "properties"), "sessionID")) ??
               text(field(raw, "sessionID"));
+
+            if (type === "session.compacting" && sessionID !== undefined) {
+              await start(sessionID);
+              await fire("opencode", "session.compacting", { sessionID }, env);
+            }
 
             if (type === "session.deleted" && sessionID !== undefined) {
               started.delete(sessionID);

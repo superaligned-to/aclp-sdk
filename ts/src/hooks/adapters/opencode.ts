@@ -11,6 +11,7 @@ export const OPENCODE_EVENTS = [
   "prompt",
   "tool.before",
   "tool.after",
+  "session.compacting",
   "session.deleted",
 ] as const;
 
@@ -45,6 +46,19 @@ function mapOpencode(event: string, payload: unknown): Message[] {
   switch (event) {
     case "session.started":
       return [{ method: "session.started", params: { sessionId } }];
+    case "session.compacting": {
+      const reason = str(payload.reason) ?? str(payload.trigger);
+
+      return [
+        {
+          method: "context.compaction.requested",
+          params: {
+            sessionId,
+            ...(reason === undefined ? {} : { reason }),
+          },
+        },
+      ];
+    }
     case "session.deleted":
       return [
         { method: "session.ended", params: { sessionId, reason: "deleted" } },

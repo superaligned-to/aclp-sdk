@@ -48,6 +48,15 @@ const prompts: [string, string, RegExp, number][] = [
   ["qwen-code", "UserPromptSubmit", /"additionalContext"/, 2],
   ["droid", "UserPromptSubmit", /"additionalContext"/, 2],
   ["devin-cli", "UserPromptSubmit", /"additionalContext"/, 2],
+  ["openhands", "UserPromptSubmit", /"additionalContext"/, 2],
+  ["continue", "UserPromptSubmit", /"additionalContext"/, 2],
+  [
+    "antigravity",
+    "PreInvocation",
+    /"injectSteps":\[\{"systemMessage":\{"systemMessage":"Remembered: small PRs\."\}\}\]/,
+    0,
+  ],
+  ["moltis", "BeforeLLMCall", /"action":"modify"/, 1],
   ["kiro-cli", "PromptSubmit", /^Remembered: small PRs\.\n$/, 0],
   ["copilot-cli", "userPromptTransformed", /"modifiedTransformedPrompt"/, 0],
   ["hermes", "pre_llm_call", /^\{"context":"Remembered/, 0],
@@ -85,6 +94,42 @@ test("prompt hooks render context natively and block only where the harness can"
   assert.deepEqual(
     ADAPTERS.hermes.render("pre_llm_call", blocked).stdout,
     '{"blocked":"memory: timeout"}\n',
+  );
+  assert.deepEqual(
+    JSON.parse(
+      ADAPTERS.antigravity.render("PreInvocation", blocked).stdout ?? "{}",
+    ),
+    {
+      injectSteps: [
+        {
+          errorMessage: {
+            userMessage: "ACLP blocked this prompt: memory: timeout",
+          },
+        },
+      ],
+      terminationBehavior: "terminate",
+    },
+  );
+  assert.equal(
+    ADAPTERS.antigravity.render("PostToolUse", context).stdout,
+    "{}\n",
+  );
+  assert.deepEqual(
+    JSON.parse(
+      ADAPTERS.moltis.render("dispatch", context, {
+        event: "BeforeLLMCall",
+        messages: [{ role: "user", content: "Ship it" }],
+      }).stdout ?? "{}",
+    ),
+    {
+      action: "modify",
+      data: {
+        messages: [
+          { role: "system", content: "Remembered: small PRs." },
+          { role: "user", content: "Ship it" },
+        ],
+      },
+    },
   );
 });
 

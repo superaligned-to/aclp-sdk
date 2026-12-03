@@ -26,7 +26,7 @@ export interface HookAdapterSpec {
   support: Support;
   home: (env: Env) => string;
   path: (env: Env, opts: PlanOptions) => string;
-  root?: (env: Env, path: string) => "hooks" | null;
+  root?: (env: Env, path: string) => string | null;
   layout?: "grouped" | "flat";
   hooks: readonly HookSpec[];
   names: Readonly<Record<string, Canonical>>;

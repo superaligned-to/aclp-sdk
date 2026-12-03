@@ -12,6 +12,7 @@ export const PI_EVENTS = [
   "input",
   "tool_call",
   "tool_result",
+  "session_before_compact",
   "message_end",
   "agent_end",
   "session_shutdown",
@@ -151,6 +152,19 @@ export function mapPi(event: string, payload: unknown): Message[] {
                 : { arguments: payload.input }),
             },
             outcome,
+          },
+        },
+      ];
+    }
+    case "session_before_compact": {
+      const reason = str(payload.reason);
+
+      return [
+        {
+          method: "context.compaction.requested",
+          params: {
+            sessionId,
+            ...(reason === undefined ? {} : { reason }),
           },
         },
       ];

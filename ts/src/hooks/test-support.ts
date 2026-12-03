@@ -82,6 +82,9 @@ export async function contextServer(
     "session.ended": { handle: note("session.ended") },
     "tool.requested": { handle: note("tool.requested") },
     "tool.finished": { handle: note("tool.finished") },
+    "context.compaction.requested": {
+      handle: note("context.compaction.requested"),
+    },
     "model.finished": { handle: note("model.finished") },
     "run.finished": { handle: note("run.finished") },
     "agent.started": { handle: note("agent.started") },

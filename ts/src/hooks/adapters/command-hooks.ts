@@ -11,6 +11,7 @@ export const CANONICAL = [
   "PreToolUse",
   "PostToolUse",
   "PostToolUseFailure",
+  "PreCompact",
   "SubagentStart",
   "SubagentStop",
   "Stop",
@@ -127,7 +128,7 @@ export function claudeInput(payload: unknown): HookInput {
   set("input", p.tool_input);
   set("output", p.tool_response);
   set("error", str(p.error));
-  set("reason", str(p.source) ?? str(p.reason));
+  set("reason", str(p.trigger) ?? str(p.source) ?? str(p.reason));
   set("agentId", str(p.agent_id));
   set("agentType", str(p.agent_type));
   set("transcript", str(p.transcript_path));
@@ -249,6 +250,13 @@ export function toMessages(
         },
       ];
     }
+    case "PreCompact":
+      return [
+        {
+          method: "context.compaction.requested",
+          params: { sessionId, ...reason },
+        },
+      ];
     case "SubagentStart":
       return hasAgent
         ? [{ method: "agent.started", params: { sessionId, agent } }]

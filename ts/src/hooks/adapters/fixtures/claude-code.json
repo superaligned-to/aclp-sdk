@@ -39,6 +39,12 @@
     "tool_input": { "command": "false" },
     "error": "Exit code 1"
   },
+  "PreCompact": {
+    "session_id": "s-1",
+    "cwd": "/w",
+    "hook_event_name": "PreCompact",
+    "trigger": "auto"
+  },
   "SubagentStart": {
     "session_id": "s-1",
     "cwd": "/w",

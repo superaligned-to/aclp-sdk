@@ -18,6 +18,10 @@ export const HARNESSES = [
   "devin-cli",
   "qwen-code",
   "droid",
+  "antigravity",
+  "openhands",
+  "moltis",
+  "continue",
   "auggie",
   "goose",
   "windsurf",
@@ -47,6 +51,7 @@ export const SUPPORTED_EVENTS = [
   "input.submitted",
   "tool.requested",
   "tool.finished",
+  "context.compaction.requested",
   "model.finished",
   "agent.started",
   "agent.finished",
@@ -56,7 +61,7 @@ export const SUPPORTED_EVENTS = [
 export interface HooksEdit {
   kind: "hooks";
   path: string;
-  root: "hooks" | null;
+  root: string | null;
   entries: Record<string, unknown[]>;
   extra?: Record<string, unknown>;
 }

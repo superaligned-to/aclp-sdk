@@ -141,6 +141,65 @@ test("project scope writes into the working directory", (t) => {
 
   const [pi] = plan("pi", env, "project", runtime).edits;
 
+  const [antigravity] = plan("antigravity", env, "project", runtime).edits;
+
+  const [openhands] = plan("openhands", env, "project", runtime).edits;
+
+  const [moltis] = plan("moltis", env, "project", runtime).edits;
+
+  const [continueEdit] = plan("continue", env, "project", runtime).edits;
+
   assert.equal(claude?.path, join(env.cwd, ".claude", "settings.json"));
   assert.equal(pi?.path, join(env.cwd, ".pi", "extensions", "aclp.ts"));
+  assert.equal(antigravity?.path, join(env.cwd, ".agents", "hooks.json"));
+  assert.equal(openhands?.path, join(env.cwd, ".openhands", "hooks.json"));
+  assert.equal(
+    moltis?.path,
+    join(env.cwd, ".moltis", "hooks", "aclp", "HOOK.md"),
+  );
+  assert.equal(continueEdit?.path, join(env.cwd, ".continue", "settings.json"));
+});
+
+test("Antigravity installs under the aclp named root beside user hooks and uninstalls cleanly", (t) => {
+  const env = tempEnv(t);
+
+  const hooksPath = join(env.home, ".gemini", "config", "hooks.json");
+
+  const lintChecker = {
+    PostToolUse: [
+      {
+        matcher: "run_command",
+        hooks: [{ type: "command", command: "./scripts/lint.sh", timeout: 10 }],
+      },
+    ],
+  };
+
+  seed(hooksPath, { "lint-checker": lintChecker });
+
+  const p = plan("antigravity", env, "user", runtime);
+
+  assert.equal(status(p).installed, false);
+  assert.deepEqual(
+    install(p).map((c) => c.action),
+    ["merge"],
+  );
+  assert.deepEqual(
+    install(p).map((c) => c.action),
+    ["unchanged"],
+  );
+  assert.equal(status(p).installed, true);
+
+  const doc = JSON.parse(readFileSync(hooksPath, "utf8"));
+
+  assert.deepEqual(doc["lint-checker"], lintChecker);
+  assert.equal(doc.aclp.PreInvocation[0].timeout, 15);
+  assert.equal(doc.aclp.PreToolUse[0].matcher, "*");
+  assert.equal(doc.aclp.PostToolUse[0].matcher, "*");
+  assert.match(doc.aclp.SessionStart[0].command, /antigravity SessionStart$/);
+
+  uninstall(p);
+  assert.deepEqual(JSON.parse(readFileSync(hooksPath, "utf8")), {
+    "lint-checker": lintChecker,
+  });
+  assert.equal(status(p).installed, false);
 });

@@ -16,6 +16,7 @@ export const CLAUDE_HOOKS: readonly HookSpec[] = [
   { event: "PreToolUse", matcher: "*", timeout: 5 },
   { event: "PostToolUse", matcher: "*", timeout: 5 },
   { event: "PostToolUseFailure", matcher: "*", timeout: 5 },
+  { event: "PreCompact", matcher: "*", timeout: 5 },
   { event: "SubagentStart", timeout: 5 },
   { event: "SubagentStop", timeout: 10 },
   { event: "Stop", timeout: 10 },
