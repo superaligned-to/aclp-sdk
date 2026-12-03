@@ -54,13 +54,6 @@ def _authority(authority: str) -> bool:
 
 
 def is_uri(val: str) -> bool:
-    """Whether `val` is an absolute URI under RFC 3986, the JSON Schema `uri` format.
-
-    >>> is_uri("https://example.com/a?b#c")
-    True
-    >>> is_uri("relative/path")
-    False
-    """
     scheme, colon, rest = val.partition(":")
 
     if not colon or not _SCHEME.fullmatch(scheme):

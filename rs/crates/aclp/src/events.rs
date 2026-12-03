@@ -1,7 +1,3 @@
-//! Standard ACLP event parameters and discovery types generated from the pinned protocol schema.
-//!
-//! Regenerate with `cargo xtask generate`; the gate rejects hand edits.
-
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Number, Value};
 
@@ -539,7 +535,6 @@ pub struct SettingChange {
     pub value: Option<Value>,
 }
 
-/// Parameters of the `session.started` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SessionStartedParams {
     #[serde(rename = "sessionId")]
@@ -558,7 +553,6 @@ pub struct SessionStartedParams {
     pub parent_session_id: Option<String>,
 }
 
-/// Parameters of the `session.ended` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SessionEndedParams {
     #[serde(rename = "sessionId")]
@@ -571,7 +565,6 @@ pub struct SessionEndedParams {
     pub reason: Option<String>,
 }
 
-/// Parameters of the `input.submitted` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InputSubmittedParams {
     #[serde(rename = "sessionId")]
@@ -590,7 +583,6 @@ pub struct InputSubmittedParams {
     pub structured_content: Option<Value>,
 }
 
-/// Parameters of the `run.started` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RunStartedParams {
     #[serde(rename = "sessionId")]
@@ -609,7 +601,6 @@ pub struct RunStartedParams {
     pub resumes_run_id: Option<String>,
 }
 
-/// Parameters of the `run.finishing` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RunFinishingParams {
     #[serde(rename = "sessionId")]
@@ -622,7 +613,6 @@ pub struct RunFinishingParams {
     pub output: Option<Payload>,
 }
 
-/// Parameters of the `run.finished` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RunFinishedParams {
     #[serde(rename = "sessionId")]
@@ -634,7 +624,6 @@ pub struct RunFinishedParams {
     pub outcome: RunCompletion,
 }
 
-/// Parameters of the `tool.requested` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ToolRequestedParams {
     #[serde(rename = "sessionId")]
@@ -646,7 +635,6 @@ pub struct ToolRequestedParams {
     pub call: ProposedToolCall,
 }
 
-/// Parameters of the `tool.started` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ToolStartedParams {
     #[serde(rename = "sessionId")]
@@ -658,7 +646,6 @@ pub struct ToolStartedParams {
     pub call: ObservedToolCall,
 }
 
-/// Parameters of the `tool.finished` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ToolFinishedParams {
     #[serde(rename = "sessionId")]
@@ -671,7 +658,6 @@ pub struct ToolFinishedParams {
     pub outcome: ToolCompletion,
 }
 
-/// Parameters of the `context.compaction.requested` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ContextCompactionRequestedParams {
     #[serde(rename = "sessionId")]
@@ -684,7 +670,6 @@ pub struct ContextCompactionRequestedParams {
     pub reason: Option<String>,
 }
 
-/// Parameters of the `context.compaction.finished` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ContextCompactionFinishedParams {
     #[serde(rename = "sessionId")]
@@ -696,7 +681,6 @@ pub struct ContextCompactionFinishedParams {
     pub outcome: Completion,
 }
 
-/// Parameters of the `context.source.loaded` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ContextSourceLoadedParams {
     #[serde(rename = "sessionId")]
@@ -710,7 +694,6 @@ pub struct ContextSourceLoadedParams {
     pub payload: Option<Payload>,
 }
 
-/// Parameters of the `catalog.changed` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CatalogChangedParams {
     #[serde(rename = "sessionId", default, skip_serializing_if = "Option::is_none")]
@@ -732,7 +715,6 @@ pub enum Catalog {
     Skills { entries: Vec<SkillDefinition> },
 }
 
-/// Parameters of the `model.requested` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModelRequestedParams {
     #[serde(rename = "sessionId")]
@@ -755,7 +737,6 @@ pub struct ModelRequestedParams {
     pub model_call_id: Option<String>,
 }
 
-/// Parameters of the `model.finished` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModelFinishedParams {
     #[serde(rename = "sessionId")]
@@ -777,7 +758,6 @@ pub struct ModelFinishedParams {
     pub usage: Option<Usage>,
 }
 
-/// Parameters of the `permission.requested` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PermissionRequestedParams {
     #[serde(rename = "sessionId")]
@@ -792,7 +772,6 @@ pub struct PermissionRequestedParams {
     pub options: Vec<PermissionOption>,
 }
 
-/// Parameters of the `permission.resolved` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PermissionResolvedParams {
     #[serde(rename = "sessionId")]
@@ -821,7 +800,6 @@ pub enum PermissionResolvedDecision {
     Cancelled,
 }
 
-/// Parameters of the `interaction.requested` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InteractionRequestedParams {
     #[serde(rename = "sessionId")]
@@ -835,7 +813,6 @@ pub struct InteractionRequestedParams {
     pub interaction: Interaction,
 }
 
-/// Parameters of the `interaction.resolved` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InteractionResolvedParams {
     #[serde(rename = "sessionId")]
@@ -850,7 +827,6 @@ pub struct InteractionResolvedParams {
     pub response: Value,
 }
 
-/// Parameters of the `agent.requested` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AgentRequestedParams {
     #[serde(rename = "sessionId")]
@@ -869,7 +845,6 @@ pub struct AgentRequestedParams {
     pub input: InputPayload,
 }
 
-/// Parameters of the `agent.started` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AgentStartedParams {
     #[serde(rename = "sessionId")]
@@ -889,7 +864,6 @@ pub struct AgentStartedParams {
     pub input: Option<InputPayload>,
 }
 
-/// Parameters of the `agent.finished` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AgentFinishedParams {
     #[serde(rename = "sessionId")]
@@ -908,7 +882,6 @@ pub struct AgentFinishedParams {
     pub outcome: RunCompletion,
 }
 
-/// Parameters of the `handoff.requested` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HandoffRequestedParams {
     #[serde(rename = "sessionId")]
@@ -923,7 +896,6 @@ pub struct HandoffRequestedParams {
     pub input: Option<InputPayload>,
 }
 
-/// Parameters of the `handoff.finished` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HandoffFinishedParams {
     #[serde(rename = "sessionId")]
@@ -937,7 +909,6 @@ pub struct HandoffFinishedParams {
     pub outcome: Completion,
 }
 
-/// Parameters of the `message.emitting` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MessageEmittingParams {
     #[serde(rename = "sessionId")]
@@ -951,7 +922,6 @@ pub struct MessageEmittingParams {
     pub recipient: Option<AgentRef>,
 }
 
-/// Parameters of the `message.emitted` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MessageEmittedParams {
     #[serde(rename = "sessionId")]
@@ -965,7 +935,6 @@ pub struct MessageEmittedParams {
     pub recipient: Option<AgentRef>,
 }
 
-/// Parameters of the `run.cancellation.requested` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RunCancellationRequestedParams {
     #[serde(rename = "sessionId")]
@@ -978,7 +947,6 @@ pub struct RunCancellationRequestedParams {
     pub reason: Option<String>,
 }
 
-/// Parameters of the `run.paused` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RunPausedParams {
     #[serde(rename = "sessionId")]
@@ -997,7 +965,6 @@ pub struct RunPausedParams {
     pub interaction_id: Option<String>,
 }
 
-/// Parameters of the `run.resumed` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RunResumedParams {
     #[serde(rename = "sessionId")]
@@ -1016,7 +983,6 @@ pub struct RunResumedParams {
     pub interaction_id: Option<String>,
 }
 
-/// Parameters of the `tool.batch.finished` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ToolBatchFinishedParams {
     #[serde(rename = "sessionId")]
@@ -1030,7 +996,6 @@ pub struct ToolBatchFinishedParams {
     pub calls: Vec<ToolFinishedItem>,
 }
 
-/// Parameters of the `plan.updated` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlanUpdatedParams {
     #[serde(rename = "sessionId")]
@@ -1042,7 +1007,6 @@ pub struct PlanUpdatedParams {
     pub steps: Vec<PlanStep>,
 }
 
-/// Parameters of the `task.created` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TaskCreatedParams {
     #[serde(rename = "sessionId")]
@@ -1054,7 +1018,6 @@ pub struct TaskCreatedParams {
     pub task: TaskSnapshot,
 }
 
-/// Parameters of the `task.updated` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TaskUpdatedParams {
     #[serde(rename = "sessionId")]
@@ -1066,7 +1029,6 @@ pub struct TaskUpdatedParams {
     pub task: TaskSnapshot,
 }
 
-/// Parameters of the `task.finished` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TaskFinishedParams {
     #[serde(rename = "sessionId")]
@@ -1079,7 +1041,6 @@ pub struct TaskFinishedParams {
     pub outcome: Completion,
 }
 
-/// Parameters of the `workspace.changed` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorkspaceChangedParams {
     #[serde(rename = "sessionId", default, skip_serializing_if = "Option::is_none")]
@@ -1102,7 +1063,6 @@ pub enum WorkspaceChange {
     Updated,
 }
 
-/// Parameters of the `resource.changed` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResourceChangedParams {
     #[serde(rename = "sessionId", default, skip_serializing_if = "Option::is_none")]
@@ -1133,7 +1093,6 @@ pub enum ResourceChange {
     Renamed,
 }
 
-/// Parameters of the `configuration.changed` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ConfigurationChangedParams {
     #[serde(rename = "sessionId", default, skip_serializing_if = "Option::is_none")]
@@ -1145,7 +1104,6 @@ pub struct ConfigurationChangedParams {
     pub changes: Vec<SettingChange>,
 }
 
-/// Parameters of the `model.changed` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModelChangedParams {
     #[serde(rename = "sessionId", default, skip_serializing_if = "Option::is_none")]
@@ -1163,7 +1121,6 @@ pub struct ModelChangedParams {
     pub previous_model: Option<ModelRef>,
 }
 
-/// Parameters of the `notification.created` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NotificationCreatedParams {
     #[serde(rename = "sessionId", default, skip_serializing_if = "Option::is_none")]
@@ -1188,7 +1145,6 @@ pub enum NotificationLevel {
     Error,
 }
 
-/// Parameters of the `error.occurred` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ErrorOccurredParams {
     #[serde(rename = "sessionId", default, skip_serializing_if = "Option::is_none")]
@@ -1218,21 +1174,18 @@ pub struct ClientInfo {
     pub harness: Option<SoftwareRef>,
 }
 
-/// Parameters of the `client.registered` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClientRegisteredParams {
     pub client: ClientInfo,
     pub events: Vec<String>,
 }
 
-/// Parameters of the `client.updated` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClientUpdatedParams {
     pub client: ClientInfo,
     pub events: Vec<String>,
 }
 
-/// Parameters of the `client.unregistered` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClientUnregisteredParams {
     pub client: ClientInfo,

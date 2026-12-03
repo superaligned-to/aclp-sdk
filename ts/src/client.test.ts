@@ -200,9 +200,7 @@ test("request deadline includes synchronous response validation", async (t) => {
     validate(value: unknown): value is ContextReply {
       const end = performance.now() + 200;
 
-      while (performance.now() < end) {
-        // A synchronous installed validator cannot yield to the deadline timer.
-      }
+      while (performance.now() < end) {}
 
       return context.validate(value);
     },

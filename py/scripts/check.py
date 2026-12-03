@@ -6,10 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Every CPython release that has not reached end of life; 3.10 ended in October 2026.
 PYTHONS = ("3.11", "3.12", "3.13", "3.14")
 
-# Free-threaded builds are supported from 3.14; their result is informational until stable.
 FREE_THREADED = "3.14t"
 
 

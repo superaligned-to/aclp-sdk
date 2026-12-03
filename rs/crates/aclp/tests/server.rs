@@ -1,5 +1,3 @@
-//! Server behaviour over real loopback HTTP connections.
-
 mod common;
 
 use std::convert::Infallible;

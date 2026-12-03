@@ -1,5 +1,3 @@
-//! Repository tasks: protocol type generation, structural guards and the full gate.
-
 mod emitter;
 mod gate;
 mod generate;

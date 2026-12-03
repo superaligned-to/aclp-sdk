@@ -38,7 +38,6 @@ const HEADER_TIMEOUT: Duration = Duration::from_secs(5);
 
 const MAX_HEADER_BYTES: usize = 16_384;
 
-// Persistent accept failures such as descriptor exhaustion would otherwise spin the accept loop.
 const ACCEPT_BACKOFF: Duration = Duration::from_millis(100);
 
 type Reply = Response<Full<Bytes>>;
@@ -55,10 +54,6 @@ struct Inner {
     tasks: TaskTracker,
 }
 
-/// An ACLP callback server for HTTP/1.1 connections, loopback-only unless public hosts are named.
-///
-/// The server validates every message before a callback runs. At most 32 callbacks run at once;
-/// a slot stays reserved until its callback completes, even when the caller has gone away.
 pub struct Server {
     inner: Arc<Inner>,
 }
@@ -345,14 +340,6 @@ async fn connection(
 }
 
 impl Server {
-    /// Creates a server for `callbacks`.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`ConfigError::Authorization`] when the configured authorization is not an HTTP
-    /// scheme followed by a single-line credential, [`ConfigError::Hosts`] for invalid public host
-    /// names or public hosts without authorization, and [`ConfigError::Discovery`] when the
-    /// discovery document would be invalid.
     pub fn new(callbacks: Callbacks, opts: ServerOptions) -> Result<Self, ConfigError> {
         let credential = opts
             .authorization
@@ -386,13 +373,6 @@ impl Server {
         })
     }
 
-    /// Accepts connections on `listener` until `shutdown` completes, then drains.
-    ///
-    /// Bind the listener to a loopback address unless public hosts are named; loopback names are
-    /// rejected from other peers regardless.
-    /// After `shutdown`, the server stops accepting, lets open connections finish their current
-    /// exchange, and waits for every admitted callback, including notifications, to complete.
-    /// Connections beyond 64 are closed on accept.
     pub async fn serve(self, listener: TcpListener, shutdown: impl Future<Output = ()>) {
         let slots = Arc::new(Semaphore::new(MAX_CONNECTIONS));
 

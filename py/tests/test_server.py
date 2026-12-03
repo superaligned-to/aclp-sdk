@@ -2,7 +2,7 @@ import asyncio
 import json
 from collections.abc import MutableMapping
 from dataclasses import dataclass, field
-from typing import cast
+from typing import Any, cast
 
 import pytest
 from conftest import CONTEXT, INPUT, params, run
@@ -73,7 +73,7 @@ def message(method: str, p: object, id_: str | None = "r1") -> bytes:
     return json.dumps(msg).encode()
 
 
-def make_app(**opts: object) -> tuple[aclp.ASGIApp, list[aclp.CallbackError], list[str]]:
+def make_app(**opts: Any) -> tuple[aclp.ASGIApp, list[aclp.CallbackError], list[str]]:
     errors: list[aclp.CallbackError] = []
     seen: list[str] = []
 
@@ -94,7 +94,7 @@ def make_app(**opts: object) -> tuple[aclp.ASGIApp, list[aclp.CallbackError], li
             "session.ended": aclp.Callback(handle=fail),
         },
         on_error=errors.append,
-        **opts,  # type: ignore[arg-type]  # each test passes only valid create_app options
+        **opts,
     )
     return app, errors, seen
 
@@ -416,9 +416,9 @@ def test_lifespan_completes_startup_and_shutdown() -> None:
         {"discovery": aclp.Discovery("ftp://aclp.example.com")},
     ],
 )
-def test_invalid_server_configuration_is_rejected(opts: dict[str, object]) -> None:
+def test_invalid_server_configuration_is_rejected(opts: dict[str, Any]) -> None:
     with pytest.raises(aclp.ConfigError):
-        aclp.create_app({}, **opts)  # type: ignore[arg-type]  # deliberately invalid options
+        aclp.create_app({}, **opts)
 
 
 def test_unknown_callback_methods_are_rejected() -> None:

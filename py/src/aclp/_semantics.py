@@ -40,13 +40,6 @@ def _unique_in(params: dict[str, object], name: str, key: str) -> bool:
 
 
 def canonical_base64(data: str) -> bool:
-    """Whether `data` is base64 with valid padding and zero padding bits.
-
-    >>> canonical_base64("AA==")
-    True
-    >>> canonical_base64("AB==")
-    False
-    """
     if len(data) % 4:
         return False
 
@@ -71,13 +64,6 @@ def canonical_base64(data: str) -> bool:
 
 
 def network_origin(origin: str) -> bool:
-    """Whether `origin` is an HTTP(S) origin: scheme, host and optional port, nothing else.
-
-    >>> network_origin("https://example.com:8443/")
-    True
-    >>> network_origin("https://user@example.com")
-    False
-    """
     lower = origin.lower()
 
     if lower.startswith("https://"):
@@ -186,7 +172,6 @@ def _accepted_form(params: dict[str, object]) -> bool:
 
 
 def validate_semantics(method: str, params: object) -> bool:
-    """Apply the protocol's cross-field rules that JSON Schema cannot express."""
     if not isinstance(params, dict) or not _content(params):
         return False
 

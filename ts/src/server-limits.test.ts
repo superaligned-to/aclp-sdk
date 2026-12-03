@@ -86,7 +86,6 @@ test("oversized bodies are rejected whether declared or streamed", async (contex
 
   const chunk = "x".repeat(MAX_BODY_BYTES);
 
-  // Each message ends at the byte that breaks the limit; unread bytes make the server reset the connection.
   const declared = `${head}Content-Length: ${MAX_BODY_BYTES + 1}\r\n\r\n`;
 
   const streamed = `${head}Transfer-Encoding: chunked\r\n\r\n${chunk.length.toString(16)}\r\n${chunk}\r\n1\r\nx`;

@@ -26,7 +26,6 @@ export interface RuntimeFile {
   content: string;
 }
 
-// The bins and plugin runtime are bundled into dist/bin; the library itself is emitted beside it.
 function bundleDir(): string {
   const here = dirname(fileURLToPath(import.meta.url));
 

@@ -1,13 +1,3 @@
-"""Client and callback server for the Agent Context Lifecycle Protocol (ACLP).
-
-`Client` and `AsyncClient` send typed lifecycle events to a server as JSON-RPC requests or
-notifications over HTTP. `create_app` builds an ASGI application that validates each message
-against the pinned protocol schema, runs the matching `Callback` and checks request results
-against their `ResultSchema`. Event parameter types live in `aclp.events`.
-
-Everything outside `__all__` and `aclp.events` is private, even when it can be imported.
-"""
-
 from aclp._async_client import DISCOVERY_PATH, AsyncClient, discover_async
 from aclp._errors import (
     AclpError,

@@ -2,8 +2,7 @@ import base64
 import binascii
 import contextlib
 import copy
-import doctest
-import importlib
+from typing import Any
 
 import pytest
 from conftest import EXAMPLES, params
@@ -197,15 +196,16 @@ def test_result_schemas_are_bounded_local_draft_07() -> None:
     assert local.validate(1)
     assert not local.validate("1")
 
-    for bad in [
+    bad_schemas: list[Any] = [
         {"$ref": "https://example.invalid/missing"},
         {"$ref": "#/definitions/missing"},
         {"$schema": "https://json-schema.org/draft/2020-12/schema"},
         {"enum": list(range(2_048))},
         {"type": 5},
-    ]:
+    ]
+    for bad in bad_schemas:
         with pytest.raises(aclp.SchemaError):
-            aclp.ResultSchema[object](bad)  # type: ignore[arg-type]  # deliberately invalid schemas
+            aclp.ResultSchema[object](bad)
 
     for dialect in [
         "http://json-schema.org/draft-07/schema#",
@@ -243,14 +243,3 @@ def test_error_strings_never_echo_server_text() -> None:
     assert err.message == "token=abc"
     assert isinstance(err, aclp.ClientError)
     assert isinstance(aclp.FlushError([err]), aclp.AclpError)
-
-
-@pytest.mark.parametrize(
-    "module",
-    ["aclp._json", "aclp._uri", "aclp._semantics", "aclp._validation", "aclp._on_error", "aclp"],
-)
-def test_docstring_examples_run(module: str) -> None:
-    res = doctest.testmod(importlib.import_module(module))
-
-    assert res.attempted > 0
-    assert res.failed == 0

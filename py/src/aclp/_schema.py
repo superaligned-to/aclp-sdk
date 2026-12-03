@@ -10,7 +10,6 @@ from aclp._errors import JsonError, SchemaError
 from aclp._json import check_bounds
 from aclp._uri import is_uri
 
-# Count schema containers and scalar values, including annotation data; exclude object keys.
 MAX_SCHEMA_NODES = 2_048
 
 MAX_SCHEMA_DEPTH = 32
@@ -24,8 +23,6 @@ DRAFT_07 = frozenset(
     }
 )
 
-# Only formats whose checkers ship with jsonschema itself, so results do not depend on which
-# optional packages happen to be installed; `uri` uses the RFC 3986 check in this package.
 FORMATS = FormatChecker(formats=("date", "email", "idn-email", "ipv4", "ipv6", "regex", "uuid"))
 
 FORMATS.checks("uri")(lambda x: not isinstance(x, str) or is_uri(x))
@@ -84,7 +81,6 @@ def _resolvable(schema: object) -> bool:
 
 
 def compile_local(schema: object) -> Draft7Validator:
-    """Compile a bounded, self-contained Draft-07 schema that never fetches a reference."""
     if not isinstance(schema, bool | dict):
         raise SchemaError("JSON schema must be an object or a boolean")
 

@@ -54,10 +54,6 @@ struct Inner {
     drained: Notify,
 }
 
-/// Sends typed ACLP lifecycle events to one callback server.
-///
-/// Clones share capacity, pending notifications and recorded failures. Requests are never retried
-/// or redirected. Each call uses its own HTTP/1.1 connection.
 #[derive(Clone)]
 pub struct Client {
     inner: Arc<Inner>,
@@ -216,13 +212,6 @@ impl Inner {
 }
 
 impl Client {
-    /// Creates a client for one endpoint.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`ConfigError`] for a URL that is not `http` or `https`, carries credentials or a
-    /// fragment, or needs TLS without the `tls` feature; a zero or overlong timeout; an
-    /// authorization value or client identity that cannot be an HTTP header; or an unusable CA.
     pub fn new(opts: ClientOptions) -> Result<Self, ConfigError> {
         if opts.timeout.is_zero() || opts.timeout > MAX_TIMEOUT {
             return Err(ConfigError::Timeout);
@@ -266,8 +255,6 @@ impl Client {
         })
     }
 
-    /// What a failed request for `method` does to the continuation it guards: the configured
-    /// [`ClientOptions::failure_policy`], else [`OnError::default_for`] the method.
     #[must_use]
     pub fn on_error(&self, method: &str) -> OnError {
         self.inner
@@ -275,14 +262,6 @@ impl Client {
             .unwrap_or_else(|| OnError::default_for(method))
     }
 
-    /// Sends a request and returns its result once it matches `result`.
-    ///
-    /// The deadline covers validation, the HTTP exchange and result checking.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`ClientError`] for local capacity or validation failures, transport failures, the
-    /// deadline, a non-JSON-RPC or mismatched reply, a callback error, or a result outside `result`.
     pub async fn request<P: Event, T: DeserializeOwned>(
         &self,
         params: &P,
@@ -334,18 +313,6 @@ impl Client {
         Ok(typed)
     }
 
-    /// Validates and enqueues a notification, then returns without awaiting delivery.
-    ///
-    /// Delivery failures reach the diagnostics hook and the next [`Client::flush`].
-    ///
-    /// # Errors
-    ///
-    /// Returns [`ClientError::Capacity`], [`ClientError::NotConsented`],
-    /// [`ClientError::InvalidParams`] or [`ClientError::TooLarge`] before anything is sent.
-    ///
-    /// # Panics
-    ///
-    /// Panics when called outside a Tokio runtime, like [`tokio::spawn`].
     pub fn notify<P: Event>(&self, params: &P) -> Result<(), ClientError> {
         let deadline = Instant::now() + self.inner.timeout;
 
@@ -374,14 +341,6 @@ impl Client {
         Ok(())
     }
 
-    /// Waits for every outstanding notification admission attempt, including ones queued meanwhile.
-    ///
-    /// Success confirms server admission, not callback completion. Call it before process exit;
-    /// accepted notifications can still be lost if the server restarts.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`FlushError`] with the delivery failures recorded since the previous flush.
     pub async fn flush(&self) -> Result<(), FlushError> {
         loop {
             let drained = self.inner.drained.notified();

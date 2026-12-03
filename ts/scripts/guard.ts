@@ -4,10 +4,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const MAX_MODULE_LINES = 400;
 
-// AJV and its URI/regex formats enforce the canonical Draft-07 contract. The CLI adds none: its prompts library is bundled into dist/bin.
 export const MAX_RUNTIME_DEPENDENCIES = 2;
 
-// esbuild ships its binary as an optional dependency; its postinstall never runs because pnpm builds nothing.
 export const REVIEWED_LIFECYCLE_SCRIPTS = ["esbuild:postinstall"];
 
 export const REQUIRED = [
@@ -68,7 +66,6 @@ export function checkStructure(
       continue;
     }
 
-    // Count non-blank formatted lines, including comments; preserve semantic whitespace.
     const lines = file.content
       .split("\n")
       .filter((line) => line.trim() !== "").length;

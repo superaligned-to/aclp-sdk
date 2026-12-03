@@ -170,7 +170,6 @@ fn accepted_form(params: &Value) -> bool {
     local_schema::compile(&interaction["schema"]).is_ok_and(|v| v.is_valid(&response["value"]))
 }
 
-/// Applies the protocol's cross-field rules that JSON Schema cannot express.
 pub(crate) fn validate(method: &str, params: &Value) -> bool {
     if !params.is_object() || !content(params) {
         return false;

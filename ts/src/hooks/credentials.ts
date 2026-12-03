@@ -73,7 +73,6 @@ function keychain(): Store {
         secret,
       ]);
 
-      // security -i keeps the secret off argv, where ps would show it, but exits 0 even when the command fails.
       run("security", ["-i"], line);
 
       if (get(name) !== secret) {

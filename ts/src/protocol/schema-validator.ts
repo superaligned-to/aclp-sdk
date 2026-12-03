@@ -2,7 +2,6 @@ import { Ajv, type Schema, type ValidateFunction } from "ajv";
 import { fullFormats } from "ajv-formats/dist/formats.js";
 import { encodeJson, isRecord } from "./json.ts";
 
-// Count schema containers and scalar values, including annotation data; exclude object keys.
 export const MAX_SCHEMA_NODES = 2_048;
 
 export const MAX_SCHEMA_DEPTH = 32;

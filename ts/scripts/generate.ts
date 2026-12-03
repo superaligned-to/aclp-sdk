@@ -92,7 +92,6 @@ for (const branch of branches.oneOf) {
   methods[properties.method.const] = properties.params.$ref;
 }
 
-// JSON Schema validity remains a runtime check; TypeScript models embedded schemas as objects or booleans.
 Object.assign(definitions, {
   Schema: {
     anyOf: [
@@ -106,7 +105,6 @@ if (!("oneOf" in schema) || !Array.isArray(schema.oneOf)) {
   throw new Error("Protocol schema root has no message union");
 }
 
-// json-schema-to-typescript emits only reachable definitions, so the generation input also lists the discovery document.
 schema.oneOf.push({ $ref: "#/definitions/DiscoveryDocument" });
 
 const directory = await mkdtemp(join(tmpdir(), "aclp-types-"));
@@ -136,7 +134,10 @@ try {
     "--no-$refOptions.resolve.http",
   ]);
 
-  const types = await readFile(output, "utf8");
+  const types = (await readFile(output, "utf8")).replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  );
 
   const mapping = `\nexport const eventDefinitions = ${JSON.stringify(methods, null, 2)} as const;\n\nexport type EventMethod = keyof typeof eventDefinitions;\n\nexport type EventMap = { [Event in StandardInvocation as Event["method"]]: Event["params"] };\n\nexport type EventParams<Method extends EventMethod> = EventMap[Method];\n`;
 

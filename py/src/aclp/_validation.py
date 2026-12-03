@@ -51,7 +51,6 @@ def _validators() -> _Validators:
 
 
 def warm() -> None:
-    """Compile the protocol validators now rather than on the first message."""
     _validators()
 
 
@@ -70,7 +69,6 @@ def _bounded_id(val: dict[str, object]) -> bool:
 
 
 def is_envelope(val: object) -> TypeGuard[dict[str, object]]:
-    """Whether `val` is a JSON-RPC request or notification envelope for any method."""
     return (
         isinstance(val, dict)
         and _json_value(val)
@@ -80,7 +78,6 @@ def is_envelope(val: object) -> TypeGuard[dict[str, object]]:
 
 
 def is_response(val: object) -> TypeGuard[dict[str, object]]:
-    """Whether `val` is a JSON-RPC success or error reply."""
     return (
         isinstance(val, dict)
         and _json_value(val)
@@ -90,22 +87,10 @@ def is_response(val: object) -> TypeGuard[dict[str, object]]:
 
 
 def is_event_method(method: str) -> TypeGuard[EventMethod]:
-    """Whether `method` names one of the standard events.
-
-    >>> is_event_method("input.submitted"), is_event_method("rpc.discover")
-    (True, False)
-    """
     return method in PARAMS
 
 
 def validate_params(method: str, params: object) -> bool:
-    """Whether `params` satisfy the schema and semantic rules of the event `method`.
-
-    >>> validate_params("session.started", {"sessionId": "session-1"})
-    True
-    >>> validate_params("session.started", {})
-    False
-    """
     validator = _validators().params.get(method)
 
     return (
@@ -141,7 +126,7 @@ def is_notification(val: object) -> bool:
 def http_endpoint(url: str) -> bool:
     try:
         parts = urlsplit(url)
-        parts.port  # noqa: B018  # urlsplit validates the port lazily
+        _ = parts.port
     except ValueError:
         return False
 
@@ -154,7 +139,6 @@ def http_endpoint(url: str) -> bool:
 
 
 def is_discovery_document(val: object) -> TypeGuard[DiscoveryDocument]:
-    """Whether `val` is a valid discovery document whose `requests` are a subset of `events`."""
     if not (isinstance(val, dict) and _json_value(val)):
         return False
 
@@ -169,5 +153,4 @@ def is_discovery_document(val: object) -> TypeGuard[DiscoveryDocument]:
 
 
 def is_client_info(val: object) -> TypeGuard[ClientInfo]:
-    """Whether `val` is a valid `ClientInfo`."""
     return _json_value(val) and _validators().client.is_valid(val)

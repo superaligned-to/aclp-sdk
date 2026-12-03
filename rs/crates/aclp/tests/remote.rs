@@ -1,5 +1,3 @@
-//! Named public hosts, client identity, consent, refreshing credentials and discovery.
-
 mod common;
 
 use std::convert::Infallible;

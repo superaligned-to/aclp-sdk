@@ -11,10 +11,8 @@ use crate::events::DiscoveryDocument;
 use crate::json;
 use crate::validation;
 
-/// The discovery path every ACLP server origin serves.
 pub const DISCOVERY_PATH: &str = "/.well-known/aclp";
 
-/// Options for [`discover`]: a deadline and extra trusted CA certificates.
 #[derive(Debug, Clone)]
 pub struct DiscoverOptions {
     timeout: Duration,
@@ -31,19 +29,16 @@ impl Default for DiscoverOptions {
 }
 
 impl DiscoverOptions {
-    /// Uses a five-second deadline and the bundled web roots.
     pub fn new() -> Self {
         DiscoverOptions::default()
     }
 
-    /// Sets the deadline for the whole exchange.
     #[must_use]
     pub fn timeout(mut self, timeout: Duration) -> Self {
         self.timeout = timeout;
         self
     }
 
-    /// Trusts these PEM certificates in addition to the bundled web roots.
     #[must_use]
     pub fn ca(mut self, pem: impl Into<String>) -> Self {
         self.ca = Some(pem.into());
@@ -51,12 +46,6 @@ impl DiscoverOptions {
     }
 }
 
-/// Fetches and validates the discovery document at the origin of `url`.
-///
-/// # Errors
-///
-/// Returns [`ClientError`] for an unusable URL or CA, transport failures, the deadline, a status
-/// other than 200, a non-JSON response or a document that fails `DiscoveryDocument` validation.
 pub async fn discover(url: &str, opts: DiscoverOptions) -> Result<DiscoveryDocument, ClientError> {
     let endpoint = Endpoint::parse(url, opts.ca.as_deref())
         .map_err(|err: ConfigError| ClientError::transport(err))?

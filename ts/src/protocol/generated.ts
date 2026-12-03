@@ -1,6 +1,4 @@
-/**
- * Validates standard invocations and reply envelopes. Generic envelope definitions classify a message before method lookup; installed result schemas narrow success results, and the protocol document defines the semantic checks schemas cannot express.
- */
+
 export type ACLPStandardMessages = StandardInvocation | SuccessResponse | ErrorResponse | DiscoveryDocument;
 export type StandardInvocation = InvocationEnvelope &
   (
@@ -358,18 +356,14 @@ export type ModelMessage = ModelMessage1 & {
   role: "system" | "developer" | "user" | "assistant" | "tool";
   content: ContentBlock[];
   structuredContent?: JsonValue;
-  /**
-   * @minItems 1
-   */
+  
   calls?: [ProposedToolCall, ...ProposedToolCall[]];
   callId?: Id;
 } & ModelMessage1 & {
     role: "system" | "developer" | "user" | "assistant" | "tool";
     content: ContentBlock[];
     structuredContent?: JsonValue;
-    /**
-     * @minItems 1
-     */
+    
     calls?: [ProposedToolCall, ...ProposedToolCall[]];
     callId?: Id;
   };
@@ -688,9 +682,7 @@ export interface ModelRef {
   provider?: NonemptyText;
 }
 export interface ModelInput {
-  /**
-   * @minItems 1
-   */
+  
   messages: [ModelMessage, ...ModelMessage[]];
   view: "complete" | "partial";
 }
@@ -706,9 +698,7 @@ export interface ModelFinishedParams {
 export interface ModelOutput {
   content: ContentBlock[];
   structuredContent?: JsonValue;
-  /**
-   * @minItems 1
-   */
+  
   calls?: [ProposedToolCall, ...ProposedToolCall[]];
 }
 export interface Usage {
@@ -722,9 +712,7 @@ export interface PermissionRequestedParams {
   agentId?: Id;
   requestId?: Id;
   operation: Operation;
-  /**
-   * @minItems 1
-   */
+  
   options: [PermissionOption, ...PermissionOption[]];
 }
 export interface PermissionOption {
@@ -819,9 +807,7 @@ export interface ToolBatchFinishedParams {
   runId?: Id;
   agentId?: Id;
   batchId?: Id;
-  /**
-   * @minItems 1
-   */
+  
   calls: [ToolFinishedItem, ...ToolFinishedItem[]];
 }
 export interface ToolFinishedItem {
@@ -888,9 +874,7 @@ export interface ConfigurationChangedParams {
   sessionId?: Id;
   runId?: Id;
   agentId?: Id;
-  /**
-   * @minItems 1
-   */
+  
   changes: [SettingChange, ...SettingChange[]];
 }
 export interface SettingChange {

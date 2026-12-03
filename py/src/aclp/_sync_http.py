@@ -1,4 +1,3 @@
-# Generated from _async_http.py by scripts/unasync.py; edit the async source instead.
 import ssl
 
 from aclp import _sync_io as io

@@ -251,6 +251,9 @@ try:
     reply = hooks["pre_llm_call"](session_id="py-1", user_message="Ship phase 1")
     hooks["post_tool_call"](task_id="py-1", tool_name="bash", args={"cmd": "ls"}, result="ok")
     hooks["on_session_end"](session_id="py-1")
+    deadline = time.monotonic() + 2.0
+    while len(seen) < 4 and time.monotonic() < deadline:
+        time.sleep(0.01)
     print(json.dumps({"reply": reply, "seen": seen}))
 finally:
     srv.should_exit = True

@@ -16,13 +16,9 @@ type Outcome = Pin<Box<dyn Future<Output = Result<Value, CallbackError>> + Send>
 
 pub(crate) type Handler = Arc<dyn Fn(Value, CallContext) -> Outcome + Send + Sync>;
 
-/// What the transport knows about one call besides its parameters.
-///
-/// The client identity is self-reported; authorize on credentials, never on it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct CallContext {
-    /// The raw `ACLP-Client` header, when present.
     pub client: Option<String>,
 }
 
@@ -32,10 +28,6 @@ pub(crate) struct Callback {
     pub(crate) result: Option<ResultSchema<Value>>,
 }
 
-/// The callbacks a server invokes, at most one per event method.
-///
-/// A request callback also installs the result schema its replies must satisfy; a notification
-/// callback serves only notifications. Registering a method again replaces its callback.
 #[derive(Clone, Default)]
 pub struct Callbacks {
     pub(crate) map: HashMap<&'static str, Callback>,
@@ -74,12 +66,10 @@ where
 }
 
 impl Callbacks {
-    /// Creates an empty set; the server answers every method as not found.
     pub fn new() -> Self {
         Callbacks::default()
     }
 
-    /// Serves requests and notifications of `P`; requests reply with the result once it satisfies `result`.
     #[must_use]
     pub fn request<P, T, F, Fut, E>(self, result: &ResultSchema<T>, handle: F) -> Self
     where
@@ -92,7 +82,6 @@ impl Callbacks {
         self.request_with(result, move |p, _| handle(p))
     }
 
-    /// Like [`Callbacks::request`], and the callback also receives the call's [`CallContext`].
     #[must_use]
     pub fn request_with<P, T, F, Fut, E>(mut self, result: &ResultSchema<T>, handle: F) -> Self
     where
@@ -112,7 +101,6 @@ impl Callbacks {
         self
     }
 
-    /// Serves notifications of `P`; requests for `P` are answered as method not found.
     #[must_use]
     pub fn notification<P, F, Fut, E>(self, handle: F) -> Self
     where
@@ -124,7 +112,6 @@ impl Callbacks {
         self.notification_with(move |p, _| handle(p))
     }
 
-    /// Like [`Callbacks::notification`], and the callback also receives the call's [`CallContext`].
     #[must_use]
     pub fn notification_with<P, F, Fut, E>(mut self, handle: F) -> Self
     where

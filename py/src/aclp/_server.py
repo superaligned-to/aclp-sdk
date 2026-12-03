@@ -48,11 +48,6 @@ _PUBLIC_HOST = re.compile(r"[a-z0-9.-]+")
 
 @dataclass(frozen=True, slots=True)
 class CallContext:
-    """What the server knows about a call besides its parameters.
-
-    `client` is the self-reported `ACLP-Client` header; never use it for authorization.
-    """
-
     __module__ = "aclp"
 
     client: str | None = None
@@ -60,13 +55,6 @@ class CallContext:
 
 @dataclass(frozen=True, slots=True)
 class Callback(Generic[P]):
-    """A handler for one event method, and for requests the schema its result must satisfy.
-
-    `handle(params, ctx)` may be a coroutine function, which runs on the event loop, or a plain
-    function, which runs in a worker thread. A method without `result` accepts only
-    notifications; requests for it answer JSON-RPC `-32601`.
-    """
-
     __module__ = "aclp"
 
     handle: Callable[[P, CallContext], object]
@@ -75,12 +63,6 @@ class Callback(Generic[P]):
 
 @dataclass(frozen=True, slots=True)
 class Discovery:
-    """What `GET /.well-known/aclp` publishes besides the registered methods.
-
-    `endpoint` is the absolute URL clients post ACLP messages to. Without `auth`, the document
-    lists `token` exactly when the server requires authorization.
-    """
-
     __module__ = "aclp"
 
     endpoint: str
@@ -88,7 +70,7 @@ class Discovery:
     auth: DiscoveryAuth | None = None
 
 
-class _Reject(Exception):  # noqa: N818  # control flow inside the app, never raised to callers
+class _RejectError(Exception):
     def __init__(self, status: int) -> None:
         super().__init__(status)
         self.status = status
@@ -204,24 +186,6 @@ def create_app(
     discovery: Discovery | None = None,
     on_error: Callable[[CallbackError], None] | None = None,
 ) -> ASGIApp:
-    """Build an ASGI application that serves ACLP callbacks over HTTP.
-
-    The app validates every message before a callback runs and checks each request result
-    against its `ResultSchema`. It is loopback-only unless `hosts` names public host names,
-    which require `authorization`, the exact `Authorization` header value to accept. At most
-    32 callbacks run at once; a slot stays reserved until its callback completes. A notification
-    is answered 202 on admission and its callback runs afterwards in the same ASGI task, so the
-    ASGI server's graceful shutdown waits for it. Callback failures go to `on_error`; without
-    it they are discarded, because the library does not log on its own.
-
-    Connection, header-size and keep-alive limits belong to the ASGI server; run it with a
-    bounded connection count, for example `uvicorn --limit-concurrency`. The app keeps its
-    state on one event loop and is not thread-safe.
-
-    Raises `ConfigError` for an unknown method, an `authorization` value that is not an HTTP
-    scheme and a single-line credential, invalid or unauthorized public hosts, or an invalid
-    discovery document.
-    """
     for method in callbacks:
         if not is_event_method(method):
             raise ConfigError(f"ACLP callbacks name an unknown method: {method}")
@@ -290,18 +254,18 @@ async def _read_body(receive: Receive) -> bytes:
                 msg = await receive()
 
                 if msg.get("type") == "http.disconnect":
-                    raise _Reject(400)
+                    raise _RejectError(400)
 
                 chunk = msg.get("body", b"")
                 body += chunk if isinstance(chunk, bytes) else b""
 
                 if len(body) > MAX_BODY_BYTES:
-                    raise _Reject(413)
+                    raise _RejectError(413)
 
                 if not msg.get("more_body", False):
                     return bytes(body)
     except TimeoutError as err:
-        raise _Reject(408) from err
+        raise _RejectError(408) from err
 
 
 async def _run(cb: Callback[Never], params: dict[str, object], ctx: CallContext) -> object:
@@ -350,7 +314,7 @@ class _App:
         parsed = None if host is None else _split_host(host)
 
         if parsed is None:
-            raise _Reject(403)
+            raise _RejectError(403)
 
         name, port = parsed
 
@@ -359,10 +323,10 @@ class _App:
             local, local_port = _addr(scope, "server")
 
             if name not in _LOOPBACK_NAMES or (port or 80) != local_port:
-                raise _Reject(403)
+                raise _RejectError(403)
 
             if not (_loopback(peer) and _loopback(local)):
-                raise _Reject(403)
+                raise _RejectError(403)
 
         raw = scope.get("raw_path")
         path = (
@@ -376,7 +340,7 @@ class _App:
             or path.startswith(b"//")
             or any(k == "origin" for k, _ in headers)
         ):
-            raise _Reject(403)
+            raise _RejectError(403)
 
     def _validate_call(self, scope: Scope, headers: list[tuple[str, str]]) -> None:
         if self.credential is not None:
@@ -384,21 +348,21 @@ class _App:
             digest = hashlib.sha256((supplied[0] if supplied else "").encode("latin-1")).digest()
 
             if len(supplied) != 1 or not hmac.compare_digest(self.credential, digest):
-                raise _Reject(401)
+                raise _RejectError(401)
 
         if scope.get("method") != "POST":
-            raise _Reject(405)
+            raise _RejectError(405)
 
         kind = _one(headers, "content-type")
 
         if kind is None or kind.split(";", 1)[0].strip().lower() != "application/json":
-            raise _Reject(415)
+            raise _RejectError(415)
 
         for k, v in headers:
             if k == "content-length" and not (
                 v.strip().isascii() and v.strip().isdigit() and int(v) <= MAX_BODY_BYTES
             ):
-                raise _Reject(413)
+                raise _RejectError(413)
 
     async def _dispatch(self, send: Send, msg: dict[str, object], ctx: CallContext) -> None:
         method = cast("str", msg["method"])
@@ -431,7 +395,7 @@ class _App:
     ) -> None:
         try:
             await _run(cb, params, ctx)
-        except Exception as err:  # noqa: BLE001  # a callback is caller code; its failure is a diagnostic
+        except Exception as err:
             self._report(_failure(method, "failed", err))
 
     async def _request(
@@ -445,7 +409,7 @@ class _App:
     ) -> None:
         try:
             val = await _run(cb, params, ctx)
-        except Exception as err:  # noqa: BLE001  # a callback is caller code; its failure is a diagnostic
+        except Exception as err:
             self._report(_failure(method, "failed", err))
             await _rpc_error(send, 200, id_, -32603, "Internal error")
             return
@@ -499,12 +463,12 @@ class _App:
             self._validate_call(scope, headers)
 
             if self.active >= MAX_ACTIVE_CALLBACKS:
-                raise _Reject(429)
+                raise _RejectError(429)
 
             self.active += 1
             reserved = True
             await self._admit(receive, send, headers)
-        except _Reject as rej:
+        except _RejectError as rej:
             await self._reject(send, rej.status)
         finally:
             if reserved:

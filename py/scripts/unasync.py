@@ -21,7 +21,7 @@ RULES = [
     (r"\b_async_http\b", "_sync_http"),
 ]
 
-HEADER = "# Generated from {src} by scripts/unasync.py; edit the async source instead.\n"
+HEADER = ""
 
 
 def render(src: Path) -> str:

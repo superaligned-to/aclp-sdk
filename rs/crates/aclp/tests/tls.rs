@@ -1,5 +1,3 @@
-//! HTTPS delivery to a server trusted through a custom CA.
-
 #![cfg(feature = "tls")]
 
 mod common;

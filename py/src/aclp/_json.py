@@ -5,10 +5,8 @@ from aclp._errors import JsonError
 
 MAX_BODY_BYTES = 1_048_576
 
-# The root has depth zero; each nested value adds one level.
 MAX_JSON_DEPTH = 64
 
-# Count containers and scalar values once each; object keys do not count.
 MAX_JSON_NODES = 100_000
 
 
@@ -40,7 +38,6 @@ def _utf8(val: str) -> None:
 
 
 def check_bounds(val: object) -> None:
-    """Raise `JsonError` unless `val` is finite, acyclic JSON within the depth and node bounds."""
     nodes = 0
     stack: list[tuple[object, int]] = [(val, 0)]
 
@@ -79,15 +76,6 @@ def check_bounds(val: object) -> None:
 
 
 def decode_json(body: bytes) -> object:
-    """Decode one strict JSON value: UTF-8, unique keys, finite numbers, bounded size and nesting.
-
-    >>> decode_json(b'{"a": [1, 2.5, null]}')
-    {'a': [1, 2.5, None]}
-    >>> decode_json(b'{"a": 1, "a": 2}')
-    Traceback (most recent call last):
-    ...
-    aclp.JsonError: duplicate JSON object key
-    """
     if len(body) > MAX_BODY_BYTES:
         raise JsonError("JSON body exceeds 1 MiB")
 
@@ -113,11 +101,6 @@ def decode_json(body: bytes) -> object:
 
 
 def encode_json(val: object) -> bytes:
-    """Encode `val` as compact UTF-8 JSON that any ACLP peer can decode back.
-
-    >>> encode_json({"jsonrpc": "2.0", "params": {}})
-    b'{"jsonrpc":"2.0","params":{}}'
-    """
     try:
         check_bounds(val)
     except UnicodeError as err:

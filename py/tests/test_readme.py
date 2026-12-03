@@ -19,6 +19,6 @@ def test_readme_example_prints_what_it_promises() -> None:
     out = StringIO()
 
     with redirect_stdout(out):
-        exec(code.group(1).replace("8787", str(free_port())), {"__name__": "readme"})  # noqa: S102  # runs the repository's own README
+        exec(code.group(1).replace("8787", str(free_port())), {"__name__": "readme"})
 
     assert out.getvalue().strip() == promised.group(1)

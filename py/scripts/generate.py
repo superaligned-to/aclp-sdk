@@ -180,8 +180,6 @@ def render_events(schema: Node, methods: Mapping[str, str]) -> str:
 
     names = sorted([*gen.names, "EventMethod", "JsonSchema", "JsonValue"])
     head = [
-        '"""Typed parameters for the standard ACLP events, generated from the pinned schema."""',
-        "",
         "from collections.abc import Mapping, Sequence",
         "from typing import Literal, NotRequired, TypeAlias, TypedDict",
         "",

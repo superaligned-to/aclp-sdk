@@ -14,11 +14,9 @@ const READ_TIMEOUT: Duration = Duration::from_secs(5);
 
 const HOSTS: [&str; 3] = ["localhost", "127.0.0.1", "[::1]"];
 
-/// An HTTP-level rejection answered with an empty body and a closed connection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct HttpFailure(pub(crate) StatusCode);
 
-/// A configured `Authorization` value, compared by digest so timing reveals neither content nor length.
 #[derive(Clone)]
 pub(crate) struct Credential {
     digest: [u8; 32],
@@ -116,7 +114,6 @@ enum Target {
     Named,
 }
 
-/// Accepts plain host names for deployments behind TLS; ports are not part of a name.
 pub(crate) fn public_hosts<I, S>(names: I) -> Option<HashSet<String>>
 where
     I: IntoIterator<Item = S>,
@@ -143,7 +140,6 @@ fn is_json(val: Option<&HeaderValue>) -> bool {
         .is_some_and(|v| v.trim().eq_ignore_ascii_case("application/json"))
 }
 
-/// Checks the peer, Host, request target and origin: loopback by default, or a named public host.
 pub(crate) fn validate_target(
     req: &Request<Incoming>,
     peer: SocketAddr,
@@ -181,7 +177,6 @@ pub(crate) fn validate_target(
     Ok(())
 }
 
-/// Checks credentials, method, media type and declared size of an ACLP POST.
 pub(crate) fn validate_call(
     req: &Request<Incoming>,
     credential: Option<&Credential>,
@@ -218,7 +213,6 @@ pub(crate) fn validate_call(
     Ok(())
 }
 
-/// Reads at most 1 MiB within five seconds of the request head.
 pub(crate) async fn read_body(body: Incoming) -> Result<Bytes, HttpFailure> {
     match tokio::time::timeout(READ_TIMEOUT, Limited::new(body, MAX_BODY_BYTES).collect()).await {
         Err(_) => Err(HttpFailure(StatusCode::REQUEST_TIMEOUT)),

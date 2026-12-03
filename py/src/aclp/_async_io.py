@@ -34,7 +34,7 @@ async def authorize(auth: Authorization, deadline: float) -> str:
             val = await auth()
     except TimeoutError as err:
         raise DeadlineError("ACLP request deadline exceeded") from err
-    except Exception as err:  # the provider is caller code with no declared errors
+    except Exception as err:
         raise AuthorizationError("ACLP authorization provider failed") from err
 
     if not isinstance(val, str):
@@ -106,8 +106,6 @@ async def connect(ep: Endpoint, ctx: ssl.SSLContext | None, deadline: float) -> 
 
 
 class Pending:
-    """Notification deliveries owned by one task group, open only inside `async with`."""
-
     def __init__(self) -> None:
         self._group: asyncio.TaskGroup | None = None
         self._tasks: set[asyncio.Task[None]] = set()

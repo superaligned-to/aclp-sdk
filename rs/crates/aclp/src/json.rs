@@ -6,10 +6,8 @@ use serde_json::{Map, Value};
 
 pub(crate) const MAX_BODY_BYTES: usize = 1_048_576;
 
-// The root has depth zero; each nested value adds one level.
 pub(crate) const MAX_JSON_DEPTH: usize = 64;
 
-// Count containers and scalar values once each; object keys do not count.
 pub(crate) const MAX_JSON_NODES: usize = 100_000;
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -123,7 +121,6 @@ impl<'de> Visitor<'de> for Checked<'_> {
     }
 }
 
-/// Decodes one strict JSON value: UTF-8, unique keys, finite numbers and bounded size and nesting.
 pub(crate) fn decode(bytes: &[u8]) -> Result<Value, JsonError> {
     if bytes.len() > MAX_BODY_BYTES {
         return Err(JsonError::TooLarge);
@@ -165,7 +162,6 @@ fn check(val: &Value, depth: usize, nodes: &mut usize) -> Result<(), JsonError> 
     }
 }
 
-/// Checks that a value fits the decoder's bounds, so any peer can read it back.
 pub(crate) fn check_bounds(val: &Value) -> Result<(), JsonError> {
     check(val, 0, &mut 0)
 }

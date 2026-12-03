@@ -1,9 +1,7 @@
 export const MAX_BODY_BYTES = 1_048_576;
 
-// The root has depth zero; each nested value adds one level.
 export const MAX_JSON_DEPTH = 64;
 
-// Count containers and scalar values once each; object keys do not count.
 export const MAX_JSON_NODES = 100_000;
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

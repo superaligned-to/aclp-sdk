@@ -28,7 +28,7 @@ def authorize(auth: Authorization, deadline: float) -> str:
 
     try:
         val = auth()
-    except Exception as err:  # the provider is caller code with no declared errors
+    except Exception as err:
         raise AuthorizationError("ACLP authorization provider failed") from err
 
     _remaining(deadline)
@@ -123,8 +123,6 @@ def connect(ep: Endpoint, ctx: ssl.SSLContext | None, deadline: float) -> Stream
 
 
 class Pending:
-    """The sync client delivers each notification before `notify` returns."""
-
     def open(self) -> None:
         return None
 

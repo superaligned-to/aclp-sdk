@@ -1,4 +1,3 @@
-# Generated from _async_client.py by scripts/unasync.py; edit the async source instead.
 import math
 import ssl
 import time
@@ -64,23 +63,6 @@ def _timeout(val: float) -> float:
 
 
 class Client:
-    """Sends ACLP lifecycle events to one callback server over HTTP or HTTPS.
-
-    Use it as `with Client(url) as client:` so `close()` runs on exit. The async
-    client delivers notifications in tasks owned by that context and needs it open to notify;
-    the sync client delivers each notification before `notify` returns. Requests are never
-    retried or redirected, and each call uses its own HTTP/1.1 connection. An instance is not
-    thread-safe; the async client also belongs to one event loop.
-
-    `timeout` is the per-call deadline in seconds; it starts before local validation and covers
-    the authorization provider. `authorization` is the exact `Authorization` header value, or a
-    callable that computes it before every call. `client` identifies the client and harness in
-    the `ACLP-Client` header. `events` limits sends to the methods the user consented to;
-    `client.*` methods are always allowed. `ca` adds PEM certificates to the system trust store.
-    `failure_policy` sets the `OnError` of every method; `on_error` receives each notification
-    delivery failure. Raises `ConfigError` for an invalid URL, timeout, identity or CA bundle.
-    """
-
     __module__ = "aclp"
 
     def __init__(
@@ -136,10 +118,6 @@ class Client:
         self.close()
 
     def failure_policy(self, method: str) -> OnError:
-        """What a failed request for `method` does to the continuation it guards.
-
-        The configured `failure_policy`, else `on_error_for(method)`.
-        """
         return on_error_for(method, self._policy)
 
     @contextmanager
@@ -201,13 +179,6 @@ class Client:
     def request(
         self, method: EventMethod, params: Mapping[str, object], result: ResultSchema[T]
     ) -> T:
-        """Send a request and return its result once it matches `result`.
-
-        The deadline covers validation, the HTTP exchange and result checking. Raises a
-        `ClientError` subclass for local capacity or validation failures, transport failures,
-        the deadline, a non-JSON-RPC or mismatched reply, a callback error, or a result outside
-        `result`; apply `failure_policy(method)` to the continuation the request guards.
-        """
         deadline = time.monotonic() + self._timeout
         id_ = str(uuid.uuid4())
 
@@ -245,11 +216,6 @@ class Client:
         return val
 
     def notify(self, method: EventMethod, params: Mapping[str, object]) -> None:
-        """Validate a notification and hand it to delivery.
-
-        Raises `CapacityError`, `NotConsentedError`, `InvalidParamsError` or `ClosedError`
-        before anything is sent. Delivery failures reach `on_error` and the next `flush()`.
-        """
         deadline = time.monotonic() + self._timeout
 
         if not self._pending.ready():
@@ -277,11 +243,6 @@ class Client:
             self._active -= 1
 
     def flush(self) -> None:
-        """Wait for every outstanding notification admission attempt.
-
-        Success confirms server admission, not callback completion. Raises `FlushError` with
-        the delivery failures recorded since the previous flush.
-        """
         self._pending.wait()
 
         failures, self._failures = self._failures, []
@@ -290,17 +251,11 @@ class Client:
             raise FlushError(failures)
 
     def close(self) -> None:
-        """Stop accepting calls and wait for outstanding notification deliveries."""
         self._closed = True
         self._pending.close()
 
 
 def discover(url: str, *, timeout: float = 5.0, ca: str | None = None) -> DiscoveryDocument:
-    """Fetch and check the discovery document at `url`'s origin, `/.well-known/aclp`.
-
-    Raises `ConfigError` for an invalid URL, timeout or CA bundle, and a `ClientError`
-    subclass for transport failures, a non-200 or non-JSON reply, or an invalid document.
-    """
     ep = parse_endpoint(url).with_path(DISCOVERY_PATH)
     ctx = _tls(ca) if ep.tls else None
     deadline = time.monotonic() + _timeout(timeout)

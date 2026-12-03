@@ -1,5 +1,3 @@
-"""Typed parameters for the standard ACLP events, generated from the pinned schema."""
-
 from collections.abc import Mapping, Sequence
 from typing import Literal, NotRequired, TypeAlias, TypedDict
 

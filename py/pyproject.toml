@@ -19,14 +19,6 @@ classifiers = [
     "Framework :: AsyncIO",
     "Typing :: Typed",
 ]
-# jsonschema validates Draft-07 with nested $id resolution; fastjsonschema (zero dependencies)
-# was rejected because it cannot resolve the pinned schema's nested meta-schema and fails to
-# compile its patterns on Python 3.14. referencing, already required by jsonschema, supplies
-# the empty registry that keeps every $ref offline. Transitively: attrs,
-# jsonschema-specifications and rpds-py, plus typing-extensions before Python 3.13.
-# The HTTP client is the standard library: httpx has shipped no stable release since 0.28.1
-# (December 2024), reads proxy variables from the environment by default, and adds five
-# packages for one request per connection.
 dependencies = ["jsonschema>=4.23", "referencing>=0.35"]
 
 [project.urls]
@@ -83,25 +75,35 @@ select = [
     "W",
 ]
 ignore = [
-    "E501", # the formatter owns line length; long string literals stay whole
+    "E501",
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "src/aclp/_async_client.py" = [
-    "ASYNC109", # discover_async takes `timeout` so the generated sync twin keeps the same signature
+    "ASYNC109",
+]
+"src/aclp/_server.py" = [
+    "BLE001",
 ]
 "tests/**" = [
-    "S101", # pytest asserts with assert
+    "S101",
+]
+"tests/test_readme.py" = [
+    "S102",
 ]
 "scripts/**" = [
-    "S603", # the gate runs fixed tool commands, never user input
-    "S607", # tools resolve from PATH, as in a developer shell
+    "S603",
+    "S607",
 ]
 
 [tool.mypy]
 strict = true
 python_version = "3.11"
 files = ["src", "tests", "scripts"]
+
+[[tool.mypy.overrides]]
+module = "aclp._errors"
+disable_error_code = ["override"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

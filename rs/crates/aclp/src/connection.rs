@@ -20,7 +20,6 @@ struct Tls {
     name: rustls::pki_types::ServerName<'static>,
 }
 
-/// One parsed `http` or `https` target: where to connect and what to send as Host and path.
 #[derive(Clone)]
 pub(crate) struct Endpoint {
     connect: String,
@@ -98,7 +97,6 @@ fn tls(host: &str, ca: Option<&str>) -> Result<Tls, ConfigError> {
 }
 
 impl Endpoint {
-    /// Parses an `http` or `https` URL without credentials or a fragment.
     pub(crate) fn parse(url: &str, ca: Option<&str>) -> Result<Self, ConfigError> {
         let uri: Uri = url.parse().map_err(|_| ConfigError::Endpoint)?;
 
@@ -146,7 +144,6 @@ impl Endpoint {
         })
     }
 
-    /// The same origin with another path, used for discovery.
     pub(crate) fn with_path(&self, path: &str) -> Self {
         Endpoint {
             path: path.to_owned(),
@@ -154,7 +151,6 @@ impl Endpoint {
         }
     }
 
-    /// Sends one request on a fresh connection and reads at most 1 MiB of response body.
     pub(crate) async fn exchange(
         &self,
         method: Method,

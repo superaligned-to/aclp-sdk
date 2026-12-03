@@ -46,8 +46,6 @@ def params(method: str) -> dict[str, object]:
 
 
 class SyncShim:
-    """The sync client behind the async client's method shapes, so one suite covers both."""
-
     def __init__(self, client: aclp.Client) -> None:
         self.client = client
 
@@ -130,7 +128,6 @@ def serve(app: aclp.ASGIApp, **opts: Any) -> Iterator[int]:
 def scripted(
     reply: bytes | Callable[[bytes], Awaitable[bytes]], *, delay: float = 0
 ) -> Iterator[int]:
-    """A raw TCP server that answers each connection with fixed bytes or a reply built from the request."""
     port = free_port()
     ready = threading.Event()
     stop: asyncio.Event | None = None

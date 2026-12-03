@@ -51,7 +51,6 @@ static VALIDATORS: LazyLock<Validators> = LazyLock::new(|| {
     }
 });
 
-/// Compiles the protocol validators now rather than on the first message.
 pub(crate) fn warm() {
     LazyLock::force(&VALIDATORS);
 }
@@ -109,7 +108,6 @@ fn http_endpoint(url: &str) -> bool {
     })
 }
 
-/// Checks a discovery document's schema, its endpoint URL and that `requests` is a subset of `events`.
 pub(crate) fn is_discovery_document(val: &Value) -> bool {
     let methods = |key: &str| -> Vec<&str> {
         val[key]

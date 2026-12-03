@@ -24,11 +24,7 @@ const RENAMES: [(&str, &str); 6] = [
     ("WorkspaceChangedChange", "WorkspaceChange"),
 ];
 
-const HEADER: &str = "//! Standard ACLP event parameters and discovery types generated from the pinned protocol schema.
-//!
-//! Regenerate with `cargo xtask generate`; the gate rejects hand edits.
-
-use serde::{Deserialize, Deserializer, Serialize};
+const HEADER: &str = "use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Number, Value};
 
 use crate::event::{Event, sealed::Sealed};
@@ -88,7 +84,8 @@ pub(crate) fn generate(schema: &Value) -> Result<String, Failure> {
             .find(|(_, d)| d == name)
             .map(|(m, _)| m.as_str());
 
-        generator.definition(name, def, method)?;
+        let _ = method;
+        generator.definition(name, def)?;
     }
 
     generator.events(&methods);
@@ -307,12 +304,8 @@ impl Generator<'_> {
         Ok(out)
     }
 
-    fn definition(&mut self, name: &str, def: &Value, method: Option<&str>) -> Result<(), Failure> {
-        if let Some(method) = method {
-            writeln!(self.out, "\n/// Parameters of the `{method}` event.")?;
-        } else {
-            self.out.push('\n');
-        }
+    fn definition(&mut self, name: &str, def: &Value) -> Result<(), Failure> {
+        self.out.push('\n');
 
         let variants = def.get("oneOf").and_then(Value::as_array);
 

@@ -24,7 +24,6 @@ class Endpoint:
 
 
 def parse_endpoint(url: str) -> Endpoint:
-    """Parse an `http` or `https` URL without credentials or a fragment."""
     try:
         parts = urlsplit(url)
         port = parts.port
@@ -67,7 +66,6 @@ def _product(name: str, version: str | None) -> str:
 
 
 def client_header(client: ClientInfo) -> str:
-    """Render `ClientInfo` as `ACLP-Client` product tokens: the client, then the harness."""
     tokens = [_product(client["name"], client.get("version"))]
     harness = client.get("harness")
 

@@ -8,7 +8,6 @@ use crate::Failure;
 
 pub(crate) const MAX_MODULE_LINES: usize = 400;
 
-// Every entry states the need it serves; adding a runtime dependency means adding a reason here.
 pub(crate) const RUNTIME_DEPENDENCIES: [(&str, &str); 15] = [
     (
         "http-body-util",
@@ -47,7 +46,6 @@ pub(crate) const RUNTIME_DEPENDENCIES: [(&str, &str); 15] = [
 
 pub(crate) const MAX_RUNTIME_DEPENDENCIES: usize = RUNTIME_DEPENDENCIES.len();
 
-// Build scripts run arbitrary code at compile time; each crate in the runtime graph that has one is reviewed here.
 pub(crate) const BUILD_SCRIPTS: [&str; 30] = [
     "ahash",
     "getrandom",
@@ -137,7 +135,6 @@ pub(crate) fn check_structure(
             continue;
         }
 
-        // Count non-blank lines after rustfmt, including comments; blank lines carry grouping and never count.
         let lines = file
             .content
             .lines()

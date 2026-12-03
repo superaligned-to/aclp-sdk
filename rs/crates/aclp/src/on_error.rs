@@ -1,22 +1,14 @@
 use serde::{Deserialize, Serialize};
 
-/// What a failed request does to the harness continuation it guards.
-///
-/// A request fails on a transport failure, the deadline, a mismatched id, an invalid or oversized
-/// result or a JSON-RPC error. Under either policy the harness reports the failure through
-/// diagnostics. Notifications never guard a continuation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum OnError {
-    /// The continuation proceeds as if the result carried no effects.
     Allow,
-    /// The continuation is prevented.
+
     Deny,
 }
 
 impl OnError {
-    /// The policy for `method` when the integration sets none: `Deny` for `tool.requested` and
-    /// `permission.requested`, `Allow` for every other method.
     #[must_use]
     pub fn default_for(method: &str) -> Self {
         match method {
@@ -25,7 +17,6 @@ impl OnError {
         }
     }
 
-    /// The policy as configuration spells it: `allow` or `deny`.
     #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {

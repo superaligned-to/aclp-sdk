@@ -15,7 +15,6 @@ use crate::validation;
 
 pub(crate) type ErrorHook = Arc<dyn Fn(&CallbackError) + Send + Sync>;
 
-/// Server configuration: credentials, public host names, discovery and a diagnostics hook.
 #[derive(Clone, Default)]
 pub struct ServerOptions {
     pub(crate) authorization: Option<String>,
@@ -24,7 +23,6 @@ pub struct ServerOptions {
     pub(crate) discovery: Option<Discovery>,
 }
 
-/// What `GET /.well-known/aclp` publishes besides the registered methods.
 #[derive(Debug, Clone)]
 pub struct Discovery {
     endpoint: String,
@@ -33,7 +31,6 @@ pub struct Discovery {
 }
 
 impl Discovery {
-    /// Publishes `endpoint`, the absolute URL clients post ACLP messages to.
     pub fn new(endpoint: impl Into<String>) -> Self {
         Discovery {
             endpoint: endpoint.into(),
@@ -42,14 +39,12 @@ impl Discovery {
         }
     }
 
-    /// Sets the display name.
     #[must_use]
     pub fn name(mut self, name: impl Into<String>) -> Self {
         self.name = Some(name.into());
         self
     }
 
-    /// Replaces the default auth description, which lists `token` exactly when authorization is set.
     #[must_use]
     pub fn auth(mut self, auth: DiscoveryAuth) -> Self {
         self.auth = Some(auth);
@@ -58,28 +53,22 @@ impl Discovery {
 }
 
 impl ServerOptions {
-    /// Creates options without credentials that log callback failures with `tracing`.
     pub fn new() -> Self {
         ServerOptions::default()
     }
 
-    /// Requires this exact `Authorization` header value, such as `Bearer <token>`, before dispatch.
     #[must_use]
     pub fn authorization(mut self, val: impl Into<String>) -> Self {
         self.authorization = Some(val.into());
         self
     }
 
-    /// Receives each callback failure after admission instead of the `tracing` log.
     #[must_use]
     pub fn on_error(mut self, hook: impl Fn(&CallbackError) + Send + Sync + 'static) -> Self {
         self.on_error = Some(Arc::new(hook));
         self
     }
 
-    /// Also serves these public host names, from any peer and port, for deployments behind TLS.
-    ///
-    /// Public hosts require [`ServerOptions::authorization`]; loopback names stay loopback-only.
     #[must_use]
     pub fn hosts<I, S>(mut self, names: I) -> Self
     where
@@ -90,7 +79,6 @@ impl ServerOptions {
         self
     }
 
-    /// Serves a discovery document for the registered callbacks at `/.well-known/aclp`.
     #[must_use]
     pub fn discovery(mut self, discovery: Discovery) -> Self {
         self.discovery = Some(discovery);

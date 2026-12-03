@@ -3,7 +3,6 @@ import { build } from "esbuild";
 
 rmSync("dist", { recursive: true, force: true });
 
-// The bins and plugin runtime are copied to ~/.config/aclp/runtime, so they must not import anything outside dist/bin.
 await build({
   entryPoints: [
     "src/hooks/aclp.ts",

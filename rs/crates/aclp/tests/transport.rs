@@ -1,5 +1,3 @@
-//! Connection limits, timeouts, overload and shutdown behaviour over real sockets.
-
 mod common;
 
 use std::convert::Infallible;

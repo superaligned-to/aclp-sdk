@@ -1,5 +1,3 @@
-//! Client behaviour against real loopback callback servers.
-
 mod common;
 
 use std::convert::Infallible;

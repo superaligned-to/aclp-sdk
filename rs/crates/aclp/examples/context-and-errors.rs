@@ -1,5 +1,3 @@
-//! Injects context before a model request and counts errors in observed tool output.
-
 use std::convert::Infallible;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};

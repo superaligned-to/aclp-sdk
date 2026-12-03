@@ -1,6 +1,7 @@
 import asyncio
 import json
 import threading
+from typing import Any
 
 import pytest
 from conftest import (
@@ -19,7 +20,7 @@ from conftest import (
 import aclp
 
 
-def context_app(**opts: object) -> aclp.ASGIApp:
+def context_app(**opts: Any) -> aclp.ASGIApp:
     seen: list[str] = []
 
     def handle(p: aclp.events.InputSubmittedParams, ctx: aclp.CallContext) -> dict[str, list[str]]:
@@ -30,7 +31,7 @@ def context_app(**opts: object) -> aclp.ASGIApp:
             "input.submitted": aclp.Callback(handle=handle, result=CONTEXT),
             "session.started": aclp.Callback(handle=lambda p, ctx: seen.append(p["sessionId"])),
         },
-        **opts,  # type: ignore[arg-type]  # each test passes only valid create_app options
+        **opts,
     )
 
 
@@ -333,12 +334,12 @@ def test_https_endpoints_trust_the_configured_ca(flavor: Flavor, tls: tuple[str,
         ("https://127.0.0.1/aclp", {"ca": "not a certificate"}),
     ],
 )
-def test_invalid_configuration_is_rejected_before_io(url: str, opts: dict[str, object]) -> None:
+def test_invalid_configuration_is_rejected_before_io(url: str, opts: dict[str, Any]) -> None:
     with pytest.raises(aclp.ConfigError):
-        aclp.Client(url, **opts)  # type: ignore[arg-type]  # deliberately invalid options
+        aclp.Client(url, **opts)
 
     with pytest.raises(aclp.ConfigError):
-        aclp.AsyncClient(url, **opts)  # type: ignore[arg-type]  # deliberately invalid options
+        aclp.AsyncClient(url, **opts)
 
 
 def test_failure_policy_defaults_to_fail_closed_guards_only(flavor: Flavor) -> None:

@@ -3,7 +3,6 @@ use serde_json::Value;
 
 use crate::json;
 
-// Count schema containers and scalar values, including annotation data; exclude object keys.
 pub(crate) const MAX_SCHEMA_NODES: usize = 2_048;
 
 pub(crate) const MAX_SCHEMA_DEPTH: usize = 32;
@@ -15,17 +14,15 @@ const DRAFT_07: [&str; 4] = [
     "https://json-schema.org/draft-07/schema",
 ];
 
-/// A JSON Schema that cannot be installed as a local Draft-07 schema.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
 pub enum SchemaError {
-    /// The schema exceeds the node or depth ceiling for installed schemas.
     #[error("JSON schema complexity limit exceeded")]
     TooComplex,
-    /// The schema declares a `$schema` dialect other than Draft-07.
+
     #[error("JSON schema dialect {0} is not Draft-07")]
     Dialect(String),
-    /// The schema is invalid or references a resource outside the document.
+
     #[error("invalid JSON schema: {0}")]
     Invalid(String),
 }
@@ -55,7 +52,6 @@ pub(crate) fn draft_07() -> jsonschema::ValidationOptions<'static> {
         .offline()
 }
 
-/// Compiles a bounded, self-contained Draft-07 schema without fetching references.
 pub(crate) fn compile(schema: &Value) -> Result<Validator, SchemaError> {
     json::check_bounds(schema).map_err(|_| SchemaError::TooComplex)?;
     complexity(schema, 0, &mut 0)?;
