@@ -18,7 +18,7 @@ npx @superaligned/aclp help
 | Observe only | Cursor, Windsurf, Auggie CLI, Goose, Crush |
 | MCP tool | Claude Desktop, ChatGPT Desktop, Zed |
 
-Failed `tool.requested` and `permission.requested` requests deny; other failures allow. Credentials go to the OS keychain or a 0600 file.
+When `onError` is unset, failed `tool.requested` and `permission.requested` requests deny; other failures allow. Credentials go to the OS keychain or a 0600 file.
 
 ## SDK
 

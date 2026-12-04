@@ -6,5 +6,5 @@
 - Keep behavior at parity with the TypeScript and Rust SDKs in `../ts` and `../rs`; reuse `tests/event-examples.json` rather than copying expectations by hand.
 - Keep callbacks application-neutral. Authentication uses configured HTTP credentials; OAuth and harness adapters are outside this SDK.
 - The library never retries, logs, reads environment variables or starts unowned tasks. Runtime dependencies are `jsonschema` and `referencing` only; record the reason next to any new one.
-- Run `uv run python scripts/check.py` before committing. Test through the public API, and run each behavior test against both clients.
+- Run `uv run --locked python scripts/check.py` before committing. Test through the public API, and run each behavior test against both clients.
 - Use one-line conventional commits. Preserve blank lines between logical blocks.

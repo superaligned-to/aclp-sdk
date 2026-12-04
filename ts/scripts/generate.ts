@@ -117,10 +117,10 @@ try {
   const output = join(directory, "types.ts");
 
   await promisify(execFile)(process.execPath, [
-    new URL(
+    join(
+      import.meta.dirname,
       "../node_modules/json-schema-to-typescript/dist/src/cli.js",
-      import.meta.url,
-    ).pathname,
+    ),
     "--input",
     input,
     "--output",

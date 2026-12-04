@@ -77,7 +77,7 @@ policy = aclp.on_error_for("tool.requested")
 ## Development
 
 ```sh
-uv run python scripts/check.py
+uv run --locked python scripts/check.py
 ```
 
 MIT

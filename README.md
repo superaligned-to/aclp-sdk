@@ -71,10 +71,13 @@ with aclp.Client("http://127.0.0.1:8787/aclp") as client:
 
 ## Development
 
+Use the Node version in `ts/.node-version` and the pnpm version in `ts/package.json`.
+The Rust gate requires `cargo-deny` in addition to the pinned Rust toolchain.
+
 ```sh
 (cd ts && pnpm install --frozen-lockfile && pnpm check)
 (cd rs && cargo xtask check && cargo xtask interop ../ts)
-(cd py && uv run python scripts/check.py)
+(cd py && uv run --locked python scripts/check.py)
 ```
 
 MIT

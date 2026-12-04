@@ -16,7 +16,6 @@ export interface ServerEntry {
   events: string[];
   requests: string[];
   auth: Auth;
-  /** What a failed request does; unset denies only tool and permission guards. */
   onError?: OnError;
 }
 
