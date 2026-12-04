@@ -2,11 +2,11 @@ name: interop
 
 on:
   pull_request:
-    paths: ["ts/**", "rs/**", ".github/workflows/interop.yml"]
+    paths: ["ts/**", "rs/**", "py/**", ".github/workflows/interop.yml"]
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["ts/**", "rs/**", ".github/workflows/interop.yml"]
+    paths: ["ts/**", "rs/**", "py/**", ".github/workflows/interop.yml"]
 
 permissions:
   contents: read
@@ -15,19 +15,46 @@ jobs:
   ts-rs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
         with:
           package_json_file: ts/package.json
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version-file: ts/.node-version
           cache: pnpm
           cache-dependency-path: ts/pnpm-lock.yaml
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           workspaces: rs
       - run: pnpm install --frozen-lockfile && pnpm build
         working-directory: ts
       - run: cargo xtask interop ../ts
         working-directory: rs
+
+  ts-py:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          package_json_file: ts/package.json
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: ts/.node-version
+          cache: pnpm
+          cache-dependency-path: ts/pnpm-lock.yaml
+      - name: Build and install the Node tarball
+        working-directory: ts
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm pack --pack-destination "$RUNNER_TEMP"
+          npm install --prefix "$RUNNER_TEMP/consumer" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/*.tgz
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22.0.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - name: Run Python and Node request/reply smoke
+        working-directory: py
+        run: uv run --locked --no-default-groups --group test python tests/interop.py "$RUNNER_TEMP/consumer"
