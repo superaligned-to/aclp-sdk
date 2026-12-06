@@ -7,19 +7,21 @@ import {
   type Change,
   fileReady,
   jsonReady,
+  legacyCommand,
   ownsCommand,
   removeBlock,
   removeFile,
   removeJson,
   same,
 } from "./edits.ts";
-import { isRecord, readJson, writeJson } from "./files.ts";
+import { isRecord, readJson, readText, writeJson } from "./files.ts";
 
 export { type Change, MANAGED, ownsCommand } from "./edits.ts";
 
 export interface Status {
   installed: boolean;
   partial: boolean;
+  legacy: boolean;
   missing: string[];
 }
 
@@ -236,6 +238,11 @@ export function status(plan: Plan): Status {
   return {
     installed,
     partial: !installed && missing.length < plan.edits.length,
+    legacy:
+      !legacyCommand(JSON.stringify(plan.edits), plan.harness) &&
+      plan.edits.some((e) =>
+        legacyCommand(readText(e.path) ?? "", plan.harness),
+      ),
     missing,
   };
 }

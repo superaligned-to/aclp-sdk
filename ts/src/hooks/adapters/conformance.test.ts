@@ -78,6 +78,7 @@ for (const harness of HARNESSES) {
       assert.deepEqual(status(p), {
         installed: true,
         partial: false,
+        legacy: false,
         missing: [],
       });
 

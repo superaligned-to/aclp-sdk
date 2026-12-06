@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import {
   HARNESSES,
   type HarnessId,
@@ -16,6 +17,9 @@ import { plan } from "../plan.ts";
 import { serversFor } from "../registry.ts";
 import {
   bundledFiles,
+  hookBinaryPath,
+  hookBinaryVersion,
+  needsRuntimeFiles,
   removeRuntime,
   runtimeDir,
   runtimeReady,
@@ -88,7 +92,7 @@ export async function installCommand(
 
   const plans = harnesses.map((h) => plan(h, env, flags.scope));
 
-  const files = bundledFiles();
+  const files = needsRuntimeFiles(env, plans) ? bundledFiles() : [];
 
   ui.note(
     [
@@ -189,6 +193,7 @@ export interface StatusRow {
   support: Support;
   installed: boolean;
   partial: boolean;
+  stale: boolean;
   servers: {
     name: string;
     events: string[];
@@ -209,6 +214,7 @@ export function statusRows(env: Env, scope: Scope): StatusRow[] {
       support: ADAPTERS[harness].support,
       installed: s.installed,
       partial: s.partial,
+      stale: s.legacy,
       servers: serversFor(env, harness).map((server) => ({
         name: server.name,
         events: server.events,
@@ -216,6 +222,20 @@ export function statusRows(env: Env, scope: Scope): StatusRow[] {
       })),
     };
   });
+}
+
+function binaryLine(env: Env): string {
+  const binary = hookBinaryPath(env);
+
+  if (!existsSync(binary)) {
+    return `Using the legacy Node runtime at ${runtimeDir(env)}${runtimeReady(env) ? "" : " (missing or outdated; run aclp install)"}. To switch, install the aclp-hook binary at ${binary} and run aclp install.`;
+  }
+
+  const version = hookBinaryVersion(env);
+
+  return version === undefined
+    ? `aclp-hook binary at ${binary} did not report a version.`
+    : `aclp-hook binary ${version} at ${binary}.`;
 }
 
 export function statusCommand(
@@ -252,7 +272,11 @@ export function statusCommand(
         })
       : [];
 
-    return `${ADAPTERS[row.harness].name}: ${state}${servers.join("")}`;
+    const stale = row.stale
+      ? "\n    stale node runtime command; run aclp install to switch to the aclp-hook binary"
+      : "";
+
+    return `${ADAPTERS[row.harness].name}: ${state}${stale}${servers.join("")}`;
   });
 
   ui.note(lines.join("\n"), "Harnesses");
@@ -266,10 +290,6 @@ export function statusCommand(
     ).join("\n"),
     "Support",
   );
-  ui.info(
-    runtimeReady(env)
-      ? `Runtime at ${runtimeDir(env)} is current.`
-      : `Runtime at ${runtimeDir(env)} is missing or outdated; run aclp install.`,
-  );
+  ui.info(binaryLine(env));
   ui.info(`Hook log at ${hookLogPath(env)}.`);
 }

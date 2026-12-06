@@ -1,6 +1,7 @@
 import type { Runtime } from "../adapter.ts";
 import { MANAGED } from "../install.ts";
 import { CLIENT_NAME, VERSION } from "../version.ts";
+import { hookArgv } from "./command-hooks.ts";
 
 export function hermesModule(runtime: Runtime): string {
   return `# ${MANAGED}; reinstall with \`npx aclp install hermes\`.
@@ -16,8 +17,7 @@ try:
 except ImportError:
     _aclp = None
 
-NODE = ${JSON.stringify(runtime.node)}
-HOOK = ${JSON.stringify(runtime.hook)}
+HOOK_COMMAND = ${JSON.stringify(hookArgv(runtime))}
 CLIENT_NAME = ${JSON.stringify(CLIENT_NAME)}
 VERSION = ${JSON.stringify(VERSION)}
 MAX_CONTEXT_BYTES = 32768
@@ -341,7 +341,7 @@ def _fire_native(event, payload, hook_timeout=None):
 def _fire_subprocess(event, payload, timeout=10):
     try:
         done = subprocess.run(
-            [NODE, HOOK, "hermes", event],
+            [*HOOK_COMMAND, "hermes", event],
             input=json.dumps(payload, default=str),
             capture_output=True,
             text=True,

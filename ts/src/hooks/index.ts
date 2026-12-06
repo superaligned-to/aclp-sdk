@@ -43,6 +43,8 @@ export {
   serversFor,
 } from "./registry.ts";
 export {
+  hookBinaryPath,
+  hookBinaryVersion,
   removeRuntime,
   runtimeDir,
   runtimeReady,

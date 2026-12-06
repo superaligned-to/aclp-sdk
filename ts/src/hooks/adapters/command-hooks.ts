@@ -55,12 +55,18 @@ export function quote(value: string): string {
   return `'${value.replaceAll("'", `'"'"'`)}'`;
 }
 
+export function hookArgv(runtime: Runtime): string[] {
+  return runtime.binary === undefined
+    ? [runtime.node, runtime.hook]
+    : [runtime.binary];
+}
+
 export function hookLine(
   runtime: Runtime,
   harness: string,
   event: string,
 ): string {
-  return `${quote(runtime.node)} ${quote(runtime.hook)} ${harness} ${event}`;
+  return `${hookArgv(runtime).map(quote).join(" ")} ${harness} ${event}`;
 }
 
 export const commandHandler: Handler = (command, timeout) => ({

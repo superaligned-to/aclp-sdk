@@ -100,6 +100,7 @@ export interface Runtime {
   hook: string;
   cli: string;
   module: string;
+  binary?: string;
 }
 
 export interface PlanOptions {

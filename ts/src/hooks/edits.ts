@@ -25,8 +25,14 @@ function escapeRegex(value: string): string {
 
 export function ownsCommand(value: string, harness: string): boolean {
   return new RegExp(
-    `aclp(?:-hook)?(?:\\.[cm]?[jt]s)?'?\\s+${escapeRegex(harness)}\\s`,
+    `aclp(?:-hook)?(?:\\.(?:[cm]?[jt]s|exe))?'?\\s+${escapeRegex(harness)}\\s`,
   ).test(value);
+}
+
+export function legacyCommand(text: string, harness: string): boolean {
+  return new RegExp(`aclp-hook\\.js'?\\s+${escapeRegex(harness)}\\s`).test(
+    text,
+  );
 }
 
 function ownsFile(text: string, harness: string): boolean {
