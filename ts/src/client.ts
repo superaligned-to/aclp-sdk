@@ -119,16 +119,39 @@ export function createClient(options: ClientOptions): Client {
     return body;
   }
 
+  function authorize(deadline: number): Promise<string | undefined> {
+    const { authorization } = options;
+
+    if (typeof authorization !== "function") {
+      return Promise.resolve(authorization);
+    }
+
+    const remaining = deadline - performance.now();
+
+    if (remaining <= 0) {
+      return Promise.reject(new Error("ACLP request deadline exceeded."));
+    }
+
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error("ACLP request deadline exceeded."));
+      }, remaining);
+
+      timer.unref();
+      Promise.resolve()
+        .then(authorization)
+        .then(resolve, reject)
+        .finally(() => clearTimeout(timer));
+    });
+  }
+
   async function post(body: Uint8Array, deadline: number): Promise<Reply> {
     const headers: OutgoingHttpHeaders = {
       "content-type": "application/json",
       "content-length": body.byteLength,
     };
 
-    const authorization =
-      typeof options.authorization === "function"
-        ? await options.authorization()
-        : options.authorization;
+    const authorization = await authorize(deadline);
 
     if (authorization !== undefined) {
       headers.authorization = authorization;

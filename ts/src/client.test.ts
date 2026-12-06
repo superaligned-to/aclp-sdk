@@ -214,6 +214,94 @@ test("request deadline includes synchronous response validation", async (t) => {
   );
 });
 
+test("deadline includes dynamic authorization and sends nothing afterwards", async (t) => {
+  let received = 0;
+
+  const server = createHttpServer(() => {
+    received += 1;
+  });
+
+  const url = await listen(server, t);
+  const releases: ((value: string) => void)[] = [];
+
+  const client = createClient({
+    url,
+    timeoutMs: 50,
+    authorization: () =>
+      new Promise<string>((resolve) => {
+        releases.push(resolve);
+      }),
+    onError: () => {},
+  });
+
+  await assert.rejects(
+    client.request("input.submitted", input, context),
+    /deadline/,
+  );
+  client.notify("session.started", { sessionId: "session-1" });
+  await assert.rejects(client.flush(), AggregateError);
+
+  for (const release of releases) {
+    release("Bearer late");
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(received, 0);
+
+  for (let index = 0; index < 64; index += 1) {
+    client.notify("session.started", { sessionId: "session-1" });
+  }
+
+  await assert.rejects(client.flush(), AggregateError);
+});
+
+test("late authorization failure after the deadline is not left unhandled", async () => {
+  const unhandled: unknown[] = [];
+  const record = (reason: unknown): number => unhandled.push(reason);
+  process.on("unhandledRejection", record);
+
+  try {
+    const client = createClient({
+      url: "http://127.0.0.1:1/events",
+      timeoutMs: 20,
+      authorization: () =>
+        new Promise<string>((_resolve, reject) => {
+          setTimeout(() => reject(new Error("token service failed")), 60);
+        }),
+    });
+
+    await assert.rejects(
+      client.request("input.submitted", input, context),
+      /deadline/,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.deepEqual(unhandled, []);
+  } finally {
+    process.off("unhandledRejection", record);
+  }
+});
+
+test("asynchronous authorization inside the deadline is used", async (t) => {
+  const server = createServer(
+    {
+      "input.submitted": {
+        result: context,
+        handle: () => ({ context: ["ok"] }),
+      },
+    },
+    { authorization: "Bearer installed-token" },
+  );
+
+  const client = createClient({
+    url: await listen(server, t),
+    authorization: async () => "Bearer installed-token",
+  });
+
+  assert.deepEqual(await client.request("input.submitted", input, context), {
+    context: ["ok"],
+  });
+});
+
 test("client bounds notification admission attempts before dispatch", async () => {
   const client = createClient({
     url: "http://127.0.0.1:1/events",
