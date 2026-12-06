@@ -16,5 +16,5 @@ export async function fire(
     return { context: [] };
   }
 
-  return dispatch(env, harness, messages, opts);
+  return dispatch(env, harness, messages, { event, ...opts });
 }

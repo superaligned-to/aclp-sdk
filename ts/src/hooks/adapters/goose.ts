@@ -8,6 +8,7 @@ import {
   aliased,
   claudeInput,
   grouped,
+  hookTimeout,
   identity,
   quiet,
   str,
@@ -85,5 +86,6 @@ export const goose: Adapter = {
         ? { session_id: payload.sessionId }
         : {}),
     }),
+  timeoutMs: hookTimeout(HOOKS),
   render: quiet,
 };

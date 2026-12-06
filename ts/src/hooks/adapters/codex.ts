@@ -5,6 +5,7 @@ import { type Env, envPath } from "../env.ts";
 import {
   grouped,
   type HookSpec,
+  hookTimeout,
   mapCommandHook,
   renderCommandHook,
 } from "./command-hooks.ts";
@@ -54,5 +55,6 @@ export const codex: Adapter = {
     ],
   }),
   map: async (event, payload) => mapCommandHook(event, payload, codexTurnUsage),
+  timeoutMs: hookTimeout(CODEX_HOOKS),
   render: renderCommandHook,
 };

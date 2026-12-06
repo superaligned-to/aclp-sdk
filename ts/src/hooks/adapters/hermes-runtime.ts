@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import subprocess
+import sys
 
 try:
     import aclp as _aclp
@@ -34,7 +35,9 @@ _CONTEXT_SCHEMA = (
                         "properties": {"content": {"type": "string"}},
                         "required": ["content"],
                     },
-                }
+                },
+                "decision": {"type": "string", "enum": ["allow", "deny"]},
+                "reason": {"type": "string"},
             },
             "required": ["context"],
         }
@@ -237,7 +240,13 @@ def _record_health(results):
         return
 
 
-def _fire_native(event, payload):
+def _deadline(base, hook_timeout):
+    if hook_timeout is None:
+        return base
+    return max(0.5, min(base, hook_timeout - 1.0))
+
+
+def _fire_native(event, payload, hook_timeout=None):
     if _aclp is None or _CONTEXT_SCHEMA is None:
         return None
     try:
@@ -265,18 +274,21 @@ def _fire_native(event, payload):
     info = {"name": CLIENT_NAME, "version": VERSION, "harness": {"name": "hermes"}}
     results = {}
     context = []
+    failed = []
     blocked = None
     for server, wanted, auth_header, auth_error in plan:
         name = server["name"]
         requests = server.get("requests") if isinstance(server.get("requests"), list) else []
         guarded = [m for m in wanted if m[2] and m[0] in requests]
         on_error = server.get("onError") if server.get("onError") in ("allow", "deny") else None
-        call_timeout = 10.0 if guarded else 5.0
+        call_timeout = _deadline(10.0 if guarded else 5.0, hook_timeout)
+        deny_on_error = on_error == "deny" and bool(guarded)
         failures = []
         if auth_error is not None:
             failures.append(RuntimeError(auth_error))
-            if any(_aclp.on_error_for(m[0], on_error) == "deny" for m in guarded) and blocked is None:
+            if deny_on_error and blocked is None:
                 blocked = f"{name}: {auth_error}"
+            failed.append(f"{name}: {auth_error}")
             results[name] = failures[0]
             continue
         try:
@@ -291,11 +303,15 @@ def _fire_native(event, payload):
                     if is_guarded and method in requests:
                         try:
                             reply = client.request(method, params, _CONTEXT_SCHEMA)
-                            for item in reply.get("context", []):
-                                context.append(item["content"])
+                            if reply.get("decision") == "deny":
+                                if blocked is None:
+                                    blocked = f"{name}: {reply.get('reason') or 'denied by server'}"
+                            else:
+                                for item in reply.get("context", []):
+                                    context.append(item["content"])
                         except Exception as err:
                             failures.append(err)
-                            if _aclp.on_error_for(method, on_error) == "deny" and blocked is None:
+                            if deny_on_error and blocked is None:
                                 blocked = f"{name}: {err}"
                     else:
                         client.notify(method, params)
@@ -305,8 +321,10 @@ def _fire_native(event, payload):
                     pass
         except Exception as err:
             failures.append(err)
-            if any(_aclp.on_error_for(m[0], on_error) == "deny" for m in guarded) and blocked is None:
+            if deny_on_error and blocked is None:
                 blocked = f"{name}: {failures[0]}"
+        if failures:
+            failed.append(f"{name}: {failures[0]}")
         results[name] = failures[0] if failures else None
     _record_health(results)
     if event != "pre_llm_call":
@@ -314,7 +332,10 @@ def _fire_native(event, payload):
     if blocked is not None:
         return {"blocked": blocked}
     capped = _cap(context)
-    return {"context": "\\n\\n".join(capped)} if capped else {}
+    reply = {"context": "\\n\\n".join(capped)} if capped else {}
+    if failed:
+        reply["failed"] = "; ".join(failed)
+    return reply
 
 
 def _fire_subprocess(event, payload, timeout=10):
@@ -332,7 +353,7 @@ def _fire_subprocess(event, payload, timeout=10):
 
 
 def _fire(event, payload, timeout=10):
-    reply = _fire_native(event, payload)
+    reply = _fire_native(event, payload, timeout)
     if reply is not None:
         return reply
     return _fire_subprocess(event, payload, timeout)
@@ -352,6 +373,8 @@ def _pre_llm_call(**kwargs):
         return {"action": "block", "message": "ACLP blocked this prompt: " + str(reply["blocked"])}
     if reply.get("context"):
         return {"context": reply["context"]}
+    if reply.get("failed"):
+        print("ACLP could not add context to this prompt: " + str(reply["failed"]), file=sys.stderr)
     return None
 
 

@@ -41,6 +41,7 @@ export const auggie: Adapter = hookAdapter({
       ".augment",
       "settings.json",
     ),
+  timeoutUnitMs: 1,
   hooks: [
     { event: "SessionStart", timeout: 5_000 },
     { event: "PromptSubmit", timeout: 5_000 },

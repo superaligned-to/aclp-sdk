@@ -4,7 +4,7 @@ import type { Adapter } from "../adapter.ts";
 import { type Env, envPath } from "../env.ts";
 import { MANAGED } from "../install.ts";
 import { VERSION } from "../version.ts";
-import { aliased, claudeInput, joined } from "./command-hooks.ts";
+import { aliased, claudeInput, failOpen, joined } from "./command-hooks.ts";
 import { hermesModule } from "./hermes-runtime.ts";
 
 export { hermesModule } from "./hermes-runtime.ts";
@@ -75,13 +75,16 @@ export const hermes: Adapter = {
       return { exitCode: 0 };
     }
 
-    const reply =
-      outcome.blocked === undefined
-        ? outcome.context.length === 0
-          ? {}
-          : { context: joined(outcome) }
-        : { blocked: outcome.blocked };
+    if (outcome.blocked !== undefined) {
+      return {
+        stdout: `${JSON.stringify({ blocked: outcome.blocked })}\n`,
+        exitCode: 0,
+      };
+    }
 
-    return { stdout: `${JSON.stringify(reply)}\n`, exitCode: 0 };
+    const reply =
+      outcome.context.length === 0 ? {} : { context: joined(outcome) };
+
+    return { stdout: `${JSON.stringify(reply)}\n`, ...failOpen(outcome) };
   },
 };

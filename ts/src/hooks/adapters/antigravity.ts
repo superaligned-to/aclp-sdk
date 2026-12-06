@@ -5,9 +5,11 @@ import type { Env } from "../env.ts";
 import { isRecord } from "../files.ts";
 import {
   commandHandler,
+  failOpen,
   type HookInput,
   type HookSpec,
   hookLine,
+  hookTimeout,
   joined,
   str,
   toMessages,
@@ -162,6 +164,7 @@ export const antigravity: Adapter = {
     ],
   }),
   map: async (event, payload) => mapAntigravity(event, payload),
+  timeoutMs: hookTimeout(ANTIGRAVITY_HOOKS),
   render: (event, outcome) => {
     if (event === "PreInvocation") {
       if (outcome.blocked !== undefined) {
@@ -195,7 +198,7 @@ export const antigravity: Adapter = {
         };
       }
 
-      return { stdout: "{}\n", exitCode: 0 };
+      return { stdout: "{}\n", ...failOpen(outcome) };
     }
 
     return ANTIGRAVITY_EVENTS.includes(event)

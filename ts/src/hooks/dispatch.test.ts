@@ -41,20 +41,15 @@ test("a failed prompt request fails open and is still recorded as unhealthy", as
   assert.equal(readHealth(env).down?.ok, false);
 });
 
-test("a failed tool guard blocks unless the server allows on error", async (t) => {
+test("a failed tool guard fails open unless the server opts in to deny on error", async (t) => {
   const env = tempEnv(t);
 
-  const closed = await dispatch(env, "claude-code", [tool], {
+  const open = await dispatch(env, "claude-code", [tool], {
     servers: [down],
   });
 
-  assert.match(closed.blocked ?? "", /^down: /);
-
-  const open = await dispatch(env, "claude-code", [tool], {
-    servers: [{ ...down, onError: "allow" }],
-  });
-
   assert.equal(open.blocked, undefined);
+  assert.match(open.failed ?? "", /^down: /);
 
   const strict = await dispatch(env, "claude-code", [prompt], {
     servers: [{ ...down, onError: "deny" }],

@@ -6,6 +6,7 @@ import {
   aliased,
   claudeInput,
   hookLine,
+  hookTimeout,
   quiet,
   quote,
 } from "./command-hooks.ts";
@@ -58,5 +59,6 @@ export const crush: Adapter = {
     claudeInput,
     { guarded: false },
   ),
+  timeoutMs: hookTimeout(HOOKS),
   render: quiet,
 };

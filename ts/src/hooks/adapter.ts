@@ -114,6 +114,7 @@ export type Message = {
 export interface Outcome {
   context: string[];
   blocked?: string;
+  failed?: string;
 }
 
 export interface Rendered {
@@ -131,6 +132,7 @@ export interface Adapter {
   plan(env: Env, opts: PlanOptions): Plan;
   map(event: string, payload: unknown, env?: Env): Promise<Message[]>;
   render(event: string, outcome: Outcome, payload?: unknown): Rendered;
+  timeoutMs?(event: string): number | undefined;
 }
 
 export function isHarness(value: string): value is HarnessId {

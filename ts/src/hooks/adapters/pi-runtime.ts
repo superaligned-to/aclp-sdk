@@ -78,6 +78,13 @@ export function piExtension(
         return { handled: true };
       }
 
+      if (outcome.failed !== undefined) {
+        method(field(ctx, "ui"), "notify")?.(
+          `ACLP could not add context: ${outcome.failed}`,
+          "warning",
+        );
+      }
+
       pending.set(id, outcome.context);
       return undefined;
     });

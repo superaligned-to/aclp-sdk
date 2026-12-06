@@ -8,6 +8,7 @@ import {
   failOpen,
   flat,
   type HookInput,
+  hookTimeout,
   joined,
   str,
   toMessages,
@@ -138,6 +139,7 @@ export const copilotCli: Adapter = {
     ],
   }),
   map,
+  timeoutMs: hookTimeout(HOOKS),
   render: (event, outcome, payload) => {
     if (event !== "userPromptTransformed") {
       return { exitCode: 0 };

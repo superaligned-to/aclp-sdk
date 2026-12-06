@@ -6,11 +6,14 @@ import { isRecord } from "../files.ts";
 import { MANAGED } from "../install.ts";
 import {
   aliased,
+  failOpen,
   type HookInput,
   hookLine,
   joined,
   str,
 } from "./command-hooks.ts";
+
+const MOLTIS_TIMEOUT_MS = 15_000;
 
 export const MOLTIS_EVENTS = [
   "SessionStart",
@@ -138,7 +141,7 @@ function hookDoc(runtime: Runtime): string {
     `description = "Reports Moltis lifecycle events to ACLP servers and adds recalled context before model calls. ${MANAGED}."`,
     `events = [${events}]`,
     `command = ${command}`,
-    "timeout = 15",
+    `timeout = ${MOLTIS_TIMEOUT_MS / 1_000}`,
     "+++",
     "",
     "# ACLP",
@@ -190,6 +193,7 @@ export const moltis: Adapter = {
     ],
   }),
   map: mapMoltis,
+  timeoutMs: () => MOLTIS_TIMEOUT_MS,
   render: (event, outcome, payload) => {
     const resolved = resolveEvent(event, payload);
 
@@ -205,7 +209,7 @@ export const moltis: Adapter = {
     }
 
     if (outcome.context.length === 0) {
-      return { exitCode: 0 };
+      return failOpen(outcome);
     }
 
     const injected = joined(outcome);

@@ -6,11 +6,11 @@ import {
   defineResult,
   type EventMap,
   type EventMethod,
-  onErrorFor,
 } from "../index.ts";
 import type { HarnessId, Message, Outcome } from "./adapter.ts";
 import { configDir, type Env } from "./env.ts";
 import { readJson, writeJson } from "./files.ts";
+import { logHook } from "./hook-log.ts";
 import { authorization } from "./oauth.ts";
 import { type ServerEntry, serversFor } from "./registry.ts";
 import { CLIENT_NAME, VERSION } from "./version.ts";
@@ -23,7 +23,13 @@ export const MAX_CONTEXT_BYTES = 32_768;
 
 interface ContextReply {
   context: { content: string }[];
+  decision?: "allow" | "deny";
+  reason?: string;
 }
+
+const MIN_TIMEOUT_MS = 500;
+
+const HARNESS_MARGIN_MS = 1_000;
 
 export const contextResult = defineResult<ContextReply>({
   type: "object",
@@ -36,6 +42,8 @@ export const contextResult = defineResult<ContextReply>({
         required: ["content"],
       },
     },
+    decision: { type: "string", enum: ["allow", "deny"], nullable: true },
+    reason: { type: "string", nullable: true },
   },
   required: ["context"],
 });
@@ -180,6 +188,18 @@ function cap(parts: string[]): string[] {
 export interface DispatchOptions {
   harnessVersion?: string;
   servers?: ServerEntry[];
+  hookTimeoutMs?: number;
+  event?: string;
+}
+
+function deadline(base: number, hookTimeoutMs: number | undefined): number {
+  return hookTimeoutMs === undefined
+    ? base
+    : Math.max(MIN_TIMEOUT_MS, hookTimeoutMs - HARNESS_MARGIN_MS);
+}
+
+function describe(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
 }
 
 export async function dispatch(
@@ -196,6 +216,8 @@ export async function dispatch(
 
   const context: string[] = [];
 
+  const failed: string[] = [];
+
   let blocked: string | undefined;
 
   const work = servers.map(async (server) => {
@@ -211,7 +233,14 @@ export async function dispatch(
 
     const failures: Error[] = [];
 
-    const timeout = guarded.length > 0 ? REQUEST_TIMEOUT_MS : NOTIFY_TIMEOUT_MS;
+    const started = Date.now();
+
+    let denied: string | undefined;
+
+    const timeout = deadline(
+      guarded.length > 0 ? REQUEST_TIMEOUT_MS : NOTIFY_TIMEOUT_MS,
+      opts.hookTimeoutMs,
+    );
 
     try {
       const client = connect(env, server, info, timeout, (error) =>
@@ -223,16 +252,13 @@ export async function dispatch(
           try {
             const reply = await request(client, message);
 
-            context.push(...reply.context.map((c) => c.content));
-          } catch (error) {
-            const reason =
-              error instanceof Error ? error.message : String(error);
-
-            if (onErrorFor(message.method, server.onError) === "deny") {
-              blocked ??= `${server.name}: ${reason}`;
+            if (reply.decision === "deny") {
+              denied ??= `${server.name}: ${reply.reason ?? "denied by server"}`;
+            } else {
+              context.push(...reply.context.map((c) => c.content));
             }
-
-            failures.push(error instanceof Error ? error : new Error(reason));
+          } catch (error) {
+            failures.push(describe(error));
           }
         } else {
           notify(client, message);
@@ -241,22 +267,46 @@ export async function dispatch(
 
       await client.flush().catch(() => undefined);
     } catch (error) {
-      failures.push(error instanceof Error ? error : new Error(String(error)));
+      failures.push(describe(error));
+    }
 
-      if (
-        guarded.some((m) => onErrorFor(m.method, server.onError) === "deny")
-      ) {
-        blocked ??= `${server.name}: ${failures[0]?.message ?? "failed"}`;
+    const failure = failures[0];
+
+    if (failure !== undefined) {
+      failed.push(`${server.name}: ${failure.message}`);
+
+      if (guarded.length > 0 && server.onError === "deny") {
+        blocked ??= `${server.name}: ${failure.message}`;
       }
     }
 
-    results.set(server.name, failures[0]);
+    blocked ??= denied;
+
+    results.set(server.name, failure);
+
+    logHook(env, {
+      harness,
+      event: opts.event ?? wanted[0]?.method ?? "unknown",
+      server: server.name,
+      durationMs: Date.now() - started,
+      outcome:
+        denied !== undefined
+          ? "denied"
+          : failure === undefined
+            ? "ok"
+            : "failed",
+      ...(failure === undefined ? {} : { error: failure.message }),
+    });
   });
 
   await Promise.all(work);
   recordHealth(env, results);
 
-  return blocked === undefined
+  if (blocked !== undefined) {
+    return { context: [], blocked };
+  }
+
+  return failed.length === 0
     ? { context: cap(context) }
-    : { context: [], blocked };
+    : { context: cap(context), failed: failed.join("; ") };
 }

@@ -7,6 +7,7 @@ import {
   claudeInput,
   failOpen,
   hookLine,
+  hookTimeout,
   joined,
   str,
 } from "./command-hooks.ts";
@@ -80,6 +81,7 @@ export const kiroCli: Adapter = {
         (isRecord(payload) ? str(payload.prompt) : undefined) ??
         env?.vars.USER_PROMPT,
     }),
+  timeoutMs: hookTimeout(HOOKS),
   render: (event, outcome) => {
     if (event !== "PromptSubmit") {
       return { exitCode: 0 };

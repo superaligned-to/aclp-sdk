@@ -25,38 +25,67 @@ export interface Response {
   error?: { code: number; message: string; data?: unknown };
 }
 
-const validator = createSchemaValidator();
+function lazy<T>(make: () => T): () => T {
+  let value: T | undefined;
 
-validator.addSchema(schema);
+  return () => {
+    value ??= make();
 
-const envelopeValidator = validator.compile<Envelope>({
-  $ref: `${schema.$id}#/definitions/InvocationEnvelope`,
+    return value;
+  };
+}
+
+const validator = lazy(() => {
+  const created = createSchemaValidator();
+
+  created.addSchema(schema);
+
+  return created;
 });
 
-const responseValidator = validator.compile<Response>({
-  oneOf: [
-    { $ref: `${schema.$id}#/definitions/SuccessResponse` },
-    { $ref: `${schema.$id}#/definitions/ErrorResponse` },
-  ],
-});
+const envelopeValidator = lazy(() =>
+  validator().compile<Envelope>({
+    $ref: `${schema.$id}#/definitions/InvocationEnvelope`,
+  }),
+);
 
-const discoveryValidator = validator.compile<DiscoveryDocument>({
-  $ref: `${schema.$id}#/definitions/DiscoveryDocument`,
-});
+const responseValidator = lazy(() =>
+  validator().compile<Response>({
+    oneOf: [
+      { $ref: `${schema.$id}#/definitions/SuccessResponse` },
+      { $ref: `${schema.$id}#/definitions/ErrorResponse` },
+    ],
+  }),
+);
 
-const clientValidator = validator.compile<ClientInfo>({
-  $ref: `${schema.$id}#/definitions/ClientInfo`,
-});
+const discoveryValidator = lazy(() =>
+  validator().compile<DiscoveryDocument>({
+    $ref: `${schema.$id}#/definitions/DiscoveryDocument`,
+  }),
+);
+
+const clientValidator = lazy(() =>
+  validator().compile<ClientInfo>({
+    $ref: `${schema.$id}#/definitions/ClientInfo`,
+  }),
+);
 
 const parameters = new Map<EventMethod, ValidateFunction>();
 
-for (const method of Object.keys(eventDefinitions)) {
-  if (isEventMethod(method)) {
-    parameters.set(
-      method,
-      validator.compile({ $ref: `${schema.$id}${eventDefinitions[method]}` }),
-    );
+function parameterValidator(method: EventMethod): ValidateFunction {
+  const cached = parameters.get(method);
+
+  if (cached !== undefined) {
+    return cached;
   }
+
+  const compiled = validator().compile({
+    $ref: `${schema.$id}${eventDefinitions[method]}`,
+  });
+
+  parameters.set(method, compiled);
+
+  return compiled;
 }
 
 function jsonValue(value: unknown): boolean {
@@ -82,7 +111,7 @@ export function isEnvelope(value: unknown): value is Envelope {
     jsonValue(value) &&
     isRecord(value) &&
     boundedId(value.id) &&
-    envelopeValidator(value)
+    envelopeValidator()(value)
   );
 }
 
@@ -91,7 +120,7 @@ export function isResponse(value: unknown): value is Response {
     jsonValue(value) &&
     isRecord(value) &&
     boundedId(value.id) &&
-    responseValidator(value)
+    responseValidator()(value)
   );
 }
 
@@ -103,11 +132,11 @@ export function validateParams<Method extends EventMethod>(
   method: Method,
   value: unknown,
 ): value is EventMap[Method] {
-  const validate = parameters.get(method);
+  const validate = parameterValidator(method);
 
   return (
     jsonValue(value) &&
-    validate?.(value) === true &&
+    validate(value) === true &&
     validateSemantics(method, value)
   );
 }
@@ -130,7 +159,7 @@ function httpEndpoint(value: string): boolean {
 export function isDiscoveryDocument(
   value: unknown,
 ): value is DiscoveryDocument {
-  if (!jsonValue(value) || !discoveryValidator(value)) {
+  if (!jsonValue(value) || !discoveryValidator()(value)) {
     return false;
   }
 
@@ -143,5 +172,5 @@ export function isDiscoveryDocument(
 }
 
 export function isClientInfo(value: unknown): value is ClientInfo {
-  return jsonValue(value) && clientValidator(value);
+  return jsonValue(value) && clientValidator()(value);
 }

@@ -11,6 +11,7 @@ import {
   discover,
 } from "../index.ts";
 import { configDir, type Env } from "./env.ts";
+import { hookLogPath } from "./hook-log.ts";
 import { install, status, uninstall } from "./install.ts";
 import { plan } from "./plan.ts";
 import { listServers } from "./registry.ts";
@@ -244,6 +245,11 @@ test("a failed prompt request fails open by default and blocks only when the ser
 
   assert.equal(blocked.status, 2);
   assert.match(blocked.stderr, /ACLP blocked this prompt: down:/);
+
+  const log = readFileSync(hookLogPath(env), "utf8").trim().split("\n");
+
+  assert.equal(log.length, 2);
+  assert.equal(JSON.parse(log[0] ?? "{}").outcome, "failed");
 
   await registerServer(env, { ...down, requests: [] });
 

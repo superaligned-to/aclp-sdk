@@ -300,7 +300,7 @@ export function listCommand(
         : s.events.join(", ");
 
     ui.note(
-      `${s.endpoint}\n${harnesses}\n${shared}${s.requests.length > 0 ? `\nanswers: ${s.requests.join(", ")}` : ""}\nauth: ${s.auth.type}\non error: ${s.onError ?? "default (deny tool and permission guards, allow the rest)"}`,
+      `${s.endpoint}\n${harnesses}\n${shared}${s.requests.length > 0 ? `\nanswers: ${s.requests.join(", ")}` : ""}\nauth: ${s.auth.type}\non error: ${s.onError ?? "default (allow)"}`,
       s.name,
     );
   }

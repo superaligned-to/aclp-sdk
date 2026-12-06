@@ -16,6 +16,7 @@ export const geminiCli: Adapter = hookAdapter({
           envPath(env, "GEMINI_CLI_HOME", join(env.home, ".gemini")),
           "settings.json",
         ),
+  timeoutUnitMs: 1,
   hooks: [
     { event: "SessionStart", timeout: 5_000 },
     { event: "BeforeAgent", timeout: 15_000 },

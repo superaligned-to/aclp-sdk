@@ -5,6 +5,7 @@ import type { Env } from "../env.ts";
 import {
   grouped,
   type HookSpec,
+  hookTimeout,
   mapCommandHook,
   renderCommandHook,
 } from "./command-hooks.ts";
@@ -56,5 +57,6 @@ export const claudeCode: Adapter = {
   }),
   map: async (event, payload) =>
     mapCommandHook(event, payload, claudeTurnUsage),
+  timeoutMs: hookTimeout(CLAUDE_HOOKS),
   render: renderCommandHook,
 };

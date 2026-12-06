@@ -308,11 +308,23 @@ export function identity(events: readonly string[]): Record<string, Canonical> {
 
 export const quiet = (): Rendered => ({ exitCode: 0 });
 
+export function hookTimeout(hooks: readonly HookSpec[], unitMs = 1_000) {
+  return (event: string): number | undefined => {
+    const spec = hooks.find((h) => h.event === event);
+
+    return spec === undefined || spec.timeout <= 0
+      ? undefined
+      : spec.timeout * unitMs;
+  };
+}
+
 export function failOpen(outcome: Outcome): Rendered {
-  return outcome.blocked === undefined
+  const reason = outcome.blocked ?? outcome.failed;
+
+  return reason === undefined
     ? { exitCode: 0 }
     : {
-        stderr: `ACLP could not add context to this prompt: ${outcome.blocked}\n`,
+        stderr: `ACLP could not add context to this prompt: ${reason}\n`,
         exitCode: 0,
       };
 }
@@ -335,7 +347,7 @@ export function contextHook(promptEvent: string, hookEventName = promptEvent) {
     }
 
     if (outcome.context.length === 0) {
-      return { exitCode: 0 };
+      return failOpen(outcome);
     }
 
     return {

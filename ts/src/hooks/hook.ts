@@ -51,7 +51,14 @@ export async function runHook(
     return { stderr: "aclp-hook: the hook payload is not JSON\n", exitCode: 0 };
   }
 
-  const outcome = await fire(harness, event, payload, env, opts);
+  const adapter = adapterFor(harness);
 
-  return adapterFor(harness).render(event, outcome, payload);
+  const hookTimeoutMs = adapter.timeoutMs?.(event);
+
+  const outcome = await fire(harness, event, payload, env, {
+    ...(hookTimeoutMs === undefined ? {} : { hookTimeoutMs }),
+    ...opts,
+  });
+
+  return adapter.render(event, outcome, payload);
 }

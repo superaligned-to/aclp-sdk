@@ -10,6 +10,7 @@ import {
 import { readHealth } from "../dispatch.ts";
 import type { Env } from "../env.ts";
 import { ADAPTERS } from "../harnesses.ts";
+import { hookLogPath } from "../hook-log.ts";
 import { describe, install, status, uninstall } from "../install.ts";
 import { plan } from "../plan.ts";
 import { serversFor } from "../registry.ts";
@@ -270,4 +271,5 @@ export function statusCommand(
       ? `Runtime at ${runtimeDir(env)} is current.`
       : `Runtime at ${runtimeDir(env)} is missing or outdated; run aclp install.`,
   );
+  ui.info(`Hook log at ${hookLogPath(env)}.`);
 }

@@ -60,10 +60,12 @@ async function call(
     opts,
   );
 
-  if (outcome.blocked !== undefined) {
+  const reason = outcome.blocked ?? outcome.failed;
+
+  if (reason !== undefined && outcome.context.length === 0) {
     return {
       result: {
-        content: [{ type: "text", text: `ACLP failed: ${outcome.blocked}` }],
+        content: [{ type: "text", text: `ACLP failed: ${reason}` }],
         isError: true,
       },
     };
