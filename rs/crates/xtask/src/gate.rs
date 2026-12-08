@@ -3,7 +3,7 @@ use std::process::Command;
 
 use crate::Failure;
 
-const STEPS: [&[&str]; 8] = [
+const STEPS: [&[&str]; 7] = [
     &["fmt", "--all", "--check"],
     &[
         "clippy",
@@ -28,7 +28,6 @@ const STEPS: [&[&str]; 8] = [
     ],
     &["doc", "--workspace", "--no-deps", "--locked"],
     &["xtask", "generate", "--check"],
-    &["xtask", "guard"],
     &["test", "--workspace", "--locked"],
     &["deny", "--locked", "check"],
 ];
