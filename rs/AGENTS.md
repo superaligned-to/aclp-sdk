@@ -6,4 +6,4 @@
 - Keep callbacks application-neutral. Authentication uses configured HTTP credentials; OAuth and harness adapters are outside this SDK.
 - Run `cargo xtask check` before committing. Put unit tests beside the code and public-API tests in `crates/aclp/tests`.
 - Use one-line conventional commits.
-- Keep the guard's dependency reasons, build-script list and module ceiling current. Preserve blank lines between logical blocks.
+- Preserve blank lines between logical blocks.

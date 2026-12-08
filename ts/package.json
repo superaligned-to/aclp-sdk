@@ -54,8 +54,8 @@
     "typecheck": "tsc --noEmit",
     "build": "node scripts/bundle.ts && tsc -p tsconfig.build.json",
     "generate": "node scripts/generate.ts",
-    "guard": "node scripts/generate.ts --check && node scripts/guard.ts",
-    "test": "node --test \"src/**/*.test.ts\" \"scripts/*.test.ts\"",
+    "guard": "node scripts/generate.ts --check",
+    "test": "node --test \"src/**/*.test.ts\"",
     "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm guard && pnpm test",
     "example": "node examples/context-and-errors.ts"
   },

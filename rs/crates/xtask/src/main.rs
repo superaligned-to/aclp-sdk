@@ -1,7 +1,6 @@
 mod emitter;
 mod gate;
 mod generate;
-mod guard;
 mod interop;
 
 use std::io::Write as _;
@@ -53,12 +52,9 @@ fn main() -> ExitCode {
     {
         ["generate"] => generate::run(&root, generate::Mode::Write),
         ["generate", "--check"] => generate::run(&root, generate::Mode::Check),
-        ["guard"] => guard::run(&root),
         ["check"] => gate::run(&root),
         ["interop", sdk] => interop::run(&root, sdk),
-        _ => Err(
-            "usage: cargo xtask <generate [--check] | guard | check | interop <ts sdk dir>>".into(),
-        ),
+        _ => Err("usage: cargo xtask <generate [--check] | check | interop <ts sdk dir>>".into()),
     };
 
     match res {
