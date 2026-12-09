@@ -31,7 +31,7 @@ test("every recorded Claude Code event maps to valid ACLP messages", async () =>
   }
 
   assert.deepEqual(methods, {
-    SessionStart: ["session.started"],
+    SessionStart: ["session.started", "workspace.changed"],
     UserPromptSubmit: ["input.submitted"],
     PreToolUse: ["tool.requested"],
     PostToolUse: ["tool.finished"],
@@ -155,6 +155,38 @@ test("payloads without a session or prompt produce nothing", async () => {
   );
   assert.deepEqual(await claudeCode.map("Unknown", { session_id: "s" }), []);
   assert.deepEqual(await claudeCode.map("SessionStart", "nope"), []);
+});
+
+test("session start opens the working directory as the workspace", async () => {
+  const messages = await claudeCode.map("SessionStart", {
+    session_id: "s",
+    source: "startup",
+    cwd: "/work/app",
+  });
+
+  await assertValid(messages);
+  assert.deepEqual(messages[1], {
+    method: "workspace.changed",
+    params: {
+      sessionId: "s",
+      workspace: { uri: "file:///work/app" },
+      change: "opened",
+    },
+  });
+});
+
+test("session start without an absolute working directory opens no workspace", async () => {
+  for (const cwd of [undefined, "", "relative/path"]) {
+    const messages = await claudeCode.map("SessionStart", {
+      session_id: "s",
+      ...(cwd === undefined ? {} : { cwd }),
+    });
+
+    assert.deepEqual(
+      messages.map((m) => m.method),
+      ["session.started"],
+    );
+  }
 });
 
 test("prompt results render as additional context, failures block, other events stay silent", () => {

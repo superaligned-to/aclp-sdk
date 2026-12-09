@@ -1,3 +1,5 @@
+import { isAbsolute } from "node:path";
+import { pathToFileURL } from "node:url";
 import type { Message, Outcome, Rendered, Runtime } from "../adapter.ts";
 import { isRecord } from "../files.ts";
 import { type Usage, usageMessages } from "./transcript.ts";
@@ -42,6 +44,7 @@ export interface HookInput {
   agentType?: string;
   transcript?: string;
   agentTranscript?: string;
+  cwd?: string;
 }
 
 export interface MapOptions {
@@ -139,6 +142,7 @@ export function claudeInput(payload: unknown): HookInput {
   set("agentType", str(p.agent_type));
   set("transcript", str(p.transcript_path));
   set("agentTranscript", str(p.agent_transcript_path));
+  set("cwd", str(p.cwd));
   return out;
 }
 
@@ -194,8 +198,26 @@ export function toMessages(
       : usageMessages(sessionId, opts.usage(path), agentId);
 
   switch (event) {
-    case "SessionStart":
-      return [{ method: "session.started", params: { sessionId, ...reason } }];
+    case "SessionStart": {
+      const workspace: Message[] =
+        h.cwd === undefined || !isAbsolute(h.cwd)
+          ? []
+          : [
+              {
+                method: "workspace.changed",
+                params: {
+                  sessionId,
+                  workspace: { uri: pathToFileURL(h.cwd).href },
+                  change: "opened",
+                },
+              },
+            ];
+
+      return [
+        { method: "session.started", params: { sessionId, ...reason } },
+        ...workspace,
+      ];
+    }
     case "SessionEnd":
       return [{ method: "session.ended", params: { sessionId, ...reason } }];
     case "UserPromptSubmit":
