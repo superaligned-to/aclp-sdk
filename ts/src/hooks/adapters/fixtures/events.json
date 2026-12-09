@@ -10,7 +10,7 @@
         "timestamp": "2026-11-07T10:00:00Z",
         "source": "startup"
       },
-      "methods": ["session.started"]
+      "methods": ["session.started", "workspace.changed"]
     },
     {
       "event": "BeforeAgent",
