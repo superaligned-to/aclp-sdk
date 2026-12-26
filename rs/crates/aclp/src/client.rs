@@ -238,8 +238,6 @@ impl Client {
             })
             .transpose()?;
 
-        validation::warm();
-
         Ok(Client {
             inner: Arc::new(Inner {
                 endpoint: Endpoint::parse(&opts.url, opts.ca.as_deref())?,

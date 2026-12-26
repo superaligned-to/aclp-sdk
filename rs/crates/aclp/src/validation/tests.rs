@@ -1,8 +1,16 @@
+use std::env;
+use std::process::Command;
+
 use serde_json::{Value, json};
 
 use super::*;
-use crate::events::round_trip;
+use crate::callbacks::Callbacks;
+use crate::client::Client;
+use crate::client_options::ClientOptions;
+use crate::events::{ClientInfo, round_trip};
 use crate::result_schema::ResultSchema;
+use crate::server::Server;
+use crate::server_options::ServerOptions;
 
 fn examples() -> Vec<(String, Value)> {
     serde_json::from_str(include_str!("../../tests/fixtures/event-examples.json"))
@@ -252,4 +260,61 @@ fn notification_classification_requires_an_absent_id() {
     assert_eq!(request_id(&json!({ "id": "r" })), Some("r"));
     assert_eq!(request_id(&json!({ "id": "" })), None);
     assert_eq!(request_id(&json!({ "id": "x".repeat(129) })), None);
+}
+
+#[test]
+fn the_pinned_schema_is_valid_draft_07() {
+    let schema: Value = serde_json::from_str(include_str!("../../schema.json")).expect("parses");
+
+    assert_eq!(schema["$id"], SCHEMA_URI);
+    assert!(jsonschema::draft7::meta::is_valid(&schema));
+}
+
+#[test]
+fn clients_compile_validators_on_first_use_and_servers_compile_all() {
+    const NAME: &str =
+        "validation::tests::clients_compile_validators_on_first_use_and_servers_compile_all";
+    const FRESH: &str = "ACLP_TEST_FRESH_PROCESS";
+
+    if env::var_os(FRESH).is_none() {
+        let output = Command::new(env::current_exe().expect("test binary"))
+            .args(["--exact", NAME])
+            .env(FRESH, "1")
+            .output()
+            .expect("test process runs");
+
+        let stdout = String::from_utf8_lossy(&output.stdout);
+
+        assert!(output.status.success(), "{stdout}");
+        assert!(stdout.contains("1 passed"), "{stdout}");
+        return;
+    }
+
+    let compiled = || {
+        VALIDATORS
+            .iter()
+            .filter(|v| v.compiled.get().is_some())
+            .count()
+    };
+
+    let info = ClientInfo {
+        name: "test".to_owned(),
+        version: None,
+        harness: None,
+    };
+
+    Client::new(ClientOptions::new("http://127.0.0.1:9")).expect("client");
+    assert_eq!(compiled(), 0);
+
+    Client::new(ClientOptions::new("http://127.0.0.1:9").client(info)).expect("client");
+    assert_eq!(compiled(), 1);
+
+    assert!(is_event_method("session.started"));
+    assert_eq!(compiled(), 1);
+
+    assert!(!validate_params("session.started", &json!({})));
+    assert_eq!(compiled(), 2);
+
+    Server::new(Callbacks::new(), ServerOptions::new()).expect("server");
+    assert_eq!(compiled(), DEFINITIONS.len() + 4);
 }
