@@ -1,6 +1,6 @@
 [package]
 name = "aclp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Rust client and server for ACLP lifecycle callbacks."
 edition.workspace = true
 rust-version.workspace = true
